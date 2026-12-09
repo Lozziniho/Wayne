@@ -1,0 +1,3798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALFRED // Bat-Computer Life & Empire System</title>
+  <style>
+    /* ==========================================================================
+       ZERO-DEPENDENCY SELF-CONTAINED TACTICAL BAT-COMPUTER STYLESHEET
+       No external CDNs or blocking font links — renders instantaneously in <10ms
+       ========================================================================== */
+    :root {
+      --bg-void: #05070a;
+      --bg-panel: #0a0e14;
+      --bg-card: #0f141d;
+      --bg-input: #070a0f;
+      --gold: #f5c542;
+      --gold-bright: #fde047;
+      --gold-dim: rgba(245, 197, 66, 0.16);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --emerald: #10b981;
+      --crimson: #ef4444;
+      --pink: #f472b6;
+      --rose: #fb7185;
+      --indigo: #818cf8;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2937;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Menlo, Monaco, Consolas, monospace;
+      --font-hud: 'Segoe UI', 'Orbitron', Impact, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold) var(--bg-panel);
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(245, 197, 66, 0.05) 0%, transparent 42%),
+        radial-gradient(circle at 88% 90%, rgba(56, 189, 248, 0.05) 0%, transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+    }
+
+    .font-hud { font-family: var(--font-hud); letter-spacing: 0.04em; }
+    .font-mono { font-family: var(--font-mono); }
+
+    /* Layout Helpers */
+    .container { max-width: 1320px; width: 100%; margin: 0 auto; padding: 0 14px; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-around { justify-content: space-around; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .gap-5 { gap: 20px; }
+    .w-full { width: 100%; }
+    .flex-1 { flex: 1; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+
+    /* Responsive Grids */
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .grid-5 { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+
+    /* Tactical Cards */
+    .bat-panel {
+      background: linear-gradient(145deg, rgba(15, 20, 29, 0.96), rgba(8, 11, 17, 0.99));
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(245, 197, 66, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .bat-panel-cyan {
+      background: linear-gradient(145deg, rgba(12, 20, 30, 0.96), rgba(7, 11, 17, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(56, 189, 248, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .sub-card {
+      background: rgba(6, 9, 14, 0.85);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    /* Buttons & Inputs */
+    button {
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.18s ease;
+    }
+    button:active { transform: scale(0.96); }
+    button:hover { filter: brightness(1.08); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f5c542, #eab308);
+      color: #05070a;
+      font-weight: 800;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #05070a;
+      font-weight: 800;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #05070a;
+      font-weight: 800;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+    .btn-crimson {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      font-weight: 800;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+    .btn-dark {
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid #374151;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .btn-outline-gold {
+      background: rgba(245, 197, 66, 0.12);
+      color: #fde047;
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    input, select, textarea {
+      background: var(--bg-input);
+      border: 1px solid #334155;
+      color: #f3f4f6;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    /* Header & Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5, 7, 10, 0.96);
+      border-bottom: 1px solid rgba(245, 197, 66, 0.28);
+      padding: 10px 0;
+    }
+
+    .nav-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 10px;
+      scrollbar-width: none;
+    }
+    .nav-strip::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: #0f1520;
+      color: #cbd5e1;
+      border: 1px solid #1e293b;
+    }
+    .nav-btn.active {
+      background: var(--gold);
+      color: #05070a;
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(245, 197, 66, 0.4);
+    }
+
+    /* Badges & Progress Bars */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f5c542, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Pet Sanctuary Animations */
+    @keyframes petBreathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.04); }
+    }
+    @keyframes petJump {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-38px) scale(1.12); }
+      75% { transform: translateY(4px) scale(0.94); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes ringPulse {
+      0%, 100% { box-shadow: 0 0 28px rgba(245, 197, 66, 0.25), inset 0 0 24px rgba(56, 189, 248, 0.14); }
+      50% { box-shadow: 0 0 52px rgba(245, 197, 66, 0.5), inset 0 0 36px rgba(56, 189, 248, 0.28); }
+    }
+    .pet-ring {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 197, 66, 0.16), rgba(56, 189, 248, 0.08) 60%, #05070a 100%);
+      border: 2px solid rgba(245, 197, 66, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      animation: ringPulse 3.5s ease-in-out infinite;
+      margin: 0 auto;
+    }
+    .pet-idle { animation: petBreathe 3s ease-in-out infinite; font-size: 112px; user-select: none; }
+    .pet-jump { animation: petJump 0.6s ease-out; font-size: 112px; user-select: none; }
+
+    /* Animal Fight Animations */
+    @keyframes clashL { 0%,100%{transform:translateX(0)} 50%{transform:translateX(34px) rotate(12deg)} }
+    @keyframes clashR { 0%,100%{transform:translateX(0)} 50%{transform:translateX(-34px) rotate(-12deg)} }
+    @keyframes winJump { 0%,100%{transform:translateY(0) scale(1.15)} 50%{transform:translateY(-24px) scale(1.25)} }
+    .clash-l { animation: clashL 0.35s infinite; }
+    .clash-r { animation: clashR 0.35s infinite; }
+    .win-bounce { animation: winJump 0.48s infinite; }
+    .lose-fall { transform: rotate(90deg) translateY(18px); opacity: 0.45; filter: grayscale(1); transition: all 0.4s; }
+
+    /* Rank Nodes Bar */
+    .rank-grid {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
+      margin: 10px 0;
+    }
+    .rank-node {
+      padding: 4px 2px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid #1e293b;
+      background: #090d14;
+      color: #64748b;
+    }
+    .rank-node.unlocked {
+      border-color: rgba(245, 197, 66, 0.45);
+      background: rgba(245, 197, 66, 0.12);
+      color: #fde047;
+    }
+    .rank-node.current {
+      background: var(--gold);
+      color: #05070a;
+      border-color: #ffffff;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      max-width: 500px;
+      width: 100%;
+    }
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 120;
+      max-width: 340px;
+      border: 1px solid var(--gold);
+    }
+
+    /* Scroll Areas */
+    .scroll-box { max-height: 280px; overflow-y: auto; padding-right: 4px; }
+    .scroll-tall { max-height: 580px; overflow-y: auto; padding-right: 4px; }
+
+    /* Text Colors */
+    .c-gold { color: var(--gold); }
+    .c-cyan { color: var(--cyan); }
+    .c-emerald { color: var(--emerald); }
+    .c-crimson { color: var(--crimson); }
+    .c-pink { color: var(--pink); }
+    .c-rose { color: var(--rose); }
+    .c-indigo { color: var(--indigo); }
+    .c-muted { color: var(--text-muted); }
+    .c-white { color: #ffffff; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP TACTICAL HEADER ==================== -->
+  <header>
+    <div class="container">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(245,197,66,0.12);border:1px solid rgba(245,197,66,0.45);display:flex;align-items:center;justify-content:center;">
+            <svg width="26" height="18" viewBox="0 0 64 40" fill="#f5c542">
+              <path d="M32 36C28 29 22 27 16 29C14 23 8 22 2 25C5 16 11 10 20 8C19 13 22 16 26 15L28 6L30 12H34L36 6L38 15C42 16 45 13 44 8C53 10 59 16 62 25C56 22 50 23 48 29C42 27 36 29 32 36Z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-hud c-gold" style="font-size:17px;font-weight:900;">ALFRED <span class="c-cyan" style="font-weight:500;">// BAT-OS</span></span>
+              <span id="hdr-rank-badge" class="badge" style="background:rgba(245,197,66,0.2);color:#fde047;border:1px solid #f5c542;">RANK F</span>
+            </div>
+            <div class="font-mono c-muted" style="font-size:11px;">MASTER LIAM • WAYNE MAINFRAME ONLINE</div>
+          </div>
+        </div>
+
+        <!-- Clock, Save Vault & Credits -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="text-right">
+            <div id="hdr-clock" class="font-mono c-cyan" style="font-size:13px;font-weight:700;">12:24:00 PM</div>
+            <div id="hdr-date" class="c-muted" style="font-size:11px;">Wed, Dec 9, 2026</div>
+          </div>
+
+          <button onclick="openSaveVaultModal()" class="btn-dark" style="border-color:#38bdf8;color:#7dd3fc;">
+            💾 SAVE / LOAD CODE
+          </button>
+
+          <div style="background:#0c111a;border:1px solid rgba(245,197,66,0.45);border-radius:10px;padding:6px 12px;display:flex;align-items:center;gap:10px;">
+            <span style="font-size:18px;">🪙</span>
+            <div>
+              <div class="c-gold" style="font-size:9px;font-weight:800;letter-spacing:0.06em;">WAYNE CREDITS</div>
+              <div id="hdr-credits" class="font-mono" style="font-size:15px;font-weight:900;color:#fde047;">250</div>
+            </div>
+            <div class="font-mono" style="border-left:1px solid #334155;padding-left:8px;font-size:10px;line-height:1.3;">
+              <div class="c-emerald">+<span id="hdr-cps">0</span>/s</div>
+              <div class="c-cyan">+<span id="hdr-cpm">0</span>/m</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Bar -->
+      <nav class="nav-strip" id="main-nav">
+        <button data-tab="hud" class="nav-btn active">⚡ HUD COMMAND</button>
+        <button data-tab="tasks" class="nav-btn">📅 CALENDARS & EXAMS</button>
+        <button data-tab="shop" class="nav-btn">🛒 EMPIRE SHOP & 100 EGGS</button>
+        <button data-tab="inventory" class="nav-btn">🎒 VAULT & INCUBATOR</button>
+        <button data-tab="gotham" class="nav-btn">🌃 GOTHAM & BEAST ARENA</button>
+        <button data-tab="finance" class="nav-btn">📈 TRADING & CHARITY</button>
+        <button data-tab="arcade" class="nav-btn">🥊 COMBAT ARCADE</button>
+        <button data-tab="comms" class="nav-btn">🤖 JARVIS • KYLA • LOZZINIHO</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN VIEWPORT ==================== -->
+  <main class="container" style="padding-top:18px;padding-bottom:36px;flex:1;">
+
+    <!-- ==================== TAB 1: HUD COMMAND CENTER ==================== -->
+    <section id="tab-hud" class="tab-content flex-col gap-4">
+
+      <!-- Rank & Multiplier Row -->
+      <div class="grid grid-2">
+        <div class="bat-panel flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-mono c-cyan" style="font-size:10px;letter-spacing:0.08em;">11-TIER OVERALL RANKING SYSTEM</div>
+              <h2 id="hud-rank-title" class="font-hud c-gold" style="font-size:22px;font-weight:900;margin-top:2px;">RANK F — INITIATE</h2>
+            </div>
+            <div class="text-right font-mono" style="font-size:11px;">
+              <div class="c-muted">NEXT: <strong id="hud-next-rank" class="c-gold">RANK E</strong></div>
+              <div class="c-cyan"><span id="hud-rank-remaining">15</span> Levels to Next Rank</div>
+            </div>
+          </div>
+          <div class="rank-grid" id="rank-nodes-bar"></div>
+          <div class="progress-track">
+            <div id="hud-rank-bar" class="progress-fill" style="width:25%;"></div>
+          </div>
+        </div>
+
+        <div class="bat-panel-cyan flex-col justify-between">
+          <div class="flex items-center justify-between" style="border-bottom:1px solid rgba(56,189,248,0.2);padding-bottom:6px;">
+            <span class="font-hud c-cyan" style="font-size:12px;font-weight:800;">ACTIVE EMPIRE MULTIPLIERS</span>
+            <span id="hud-total-levels" class="font-mono c-gold" style="font-size:11px;">Total Levels: 5</span>
+          </div>
+          <div class="grid grid-2" style="margin:10px 0;">
+            <div class="sub-card text-center">
+              <div class="c-muted" style="font-size:10px;font-weight:700;">CREDITS MULTIPLIER</div>
+              <div id="hud-credit-mult" class="font-mono c-gold" style="font-size:20px;font-weight:900;">x1.20</div>
+            </div>
+            <div class="sub-card text-center">
+              <div class="c-muted" style="font-size:10px;font-weight:700;">EXP MULTIPLIER</div>
+              <div id="hud-exp-mult" class="font-mono c-cyan" style="font-size:20px;font-weight:900;">x1.20</div>
+            </div>
+          </div>
+          <div class="flex justify-between font-mono c-muted" style="font-size:11px;">
+            <span>Equipped Assets: <strong id="hud-equipped-count" class="c-white">1</strong> (Unlimited Slots)</span>
+            <span class="c-emerald">System Operational</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LARGE ANIMATED EQUIPPED PET SANCTUARY -->
+      <div class="bat-panel" style="padding:22px;">
+        <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:12px;">
+          <span class="font-mono c-gold" style="font-size:11px;">BIO-COMPANION SANCTUARY // NEURAL VOICE LINK</span>
+          <span id="pet-rarity-badge" class="badge" style="background:#1e293b;color:#e5e7eb;border:1px solid #475569;">COMMON</span>
+        </div>
+
+        <div class="grid grid-2 items-center">
+          <!-- Massive Animated Pet -->
+          <div class="text-center" style="padding:10px 0;">
+            <div class="pet-ring" onclick="petInteract()">
+              <div id="pet-hero-avatar" class="pet-idle">🦇</div>
+            </div>
+            <div class="font-mono c-gold" style="font-size:10px;margin-top:10px;">TAP COMPANION TO INTERACT</div>
+          </div>
+
+          <!-- Pet Controls & Microphone Voice Chat -->
+          <div class="flex-col gap-3">
+            <div>
+              <h3 id="pet-hero-name" class="font-hud c-white" style="font-size:24px;font-weight:900;">Bat-Hound Ace</h3>
+              <div id="pet-hero-bonus" class="font-mono c-gold" style="font-size:13px;margin-top:2px;">Boost: x1.20 Credits & EXP</div>
+            </div>
+
+            <div class="sub-card" style="border-color:rgba(56,189,248,0.35);">
+              <div class="font-mono c-cyan" style="font-size:10px;margin-bottom:4px;">COMPANION LIVE VOICE & RESPONSE:</div>
+              <p id="pet-speech-bubble" style="font-size:13px;line-height:1.45;font-style:italic;color:#f1f5f9;">
+                "Ready for patrol, Master Liam! Tap Talk to Pet or send a message below."
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-pet-mic" onclick="startPetVoiceChat()" class="btn-cyan flex-1" style="padding:10px 14px;">
+                🎙️ <span id="pet-mic-label">TALK TO PET (MIC)</span>
+              </button>
+              <button onclick="petInteract()" class="btn-outline-gold" style="padding:10px 14px;">⚡ TRAIN / PET</button>
+              <button onclick="switchTab('inventory')" class="btn-dark" style="padding:10px 14px;">🔄 SWAP PET</button>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="pet-text-input" type="text" class="flex-1" placeholder="Speak or type to your pet companion..." onkeydown="if(event.key==='Enter') sendPetTextChat()" />
+              <button onclick="sendPetTextChat()" class="btn-gold">SEND</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INSTANT PROTOCOLS: Warmup Energy, Motivation, Daily Free Box -->
+      <div class="grid grid-3">
+        <div class="bat-panel flex-col justify-between" style="cursor:pointer;" onclick="openWarmupModal()">
+          <div>
+            <div class="flex justify-between items-center">
+              <span style="font-size:22px;">⚡</span>
+              <span class="badge" style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid #10b981;">UNLIMITED</span>
+            </div>
+            <h4 class="font-hud c-emerald" style="font-size:14px;font-weight:800;margin-top:8px;">ENERGY IGNITION BUTTON</h4>
+            <p class="c-muted" style="font-size:12px;margin-top:4px;">Pop a rapid micro-workout (10–20 pushups, 5m boxing, 1m plank) or add custom drills to energize before work.</p>
+          </div>
+          <button class="btn-emerald w-full" style="margin-top:10px;">LAUNCH ENERGY DRILL</button>
+        </div>
+
+        <div class="bat-panel flex-col justify-between" style="cursor:pointer;" onclick="openMotivationModal()">
+          <div>
+            <div class="flex justify-between items-center">
+              <span style="font-size:22px;">🦇</span>
+              <span class="badge" style="background:rgba(245,197,66,0.2);color:#fde047;border:1px solid #f5c542;">UNLIMITED</span>
+            </div>
+            <h4 class="font-hud c-gold" style="font-size:14px;font-weight:800;margin-top:8px;">MOTIVATION OVERRIDE</h4>
+            <p class="c-muted" style="font-size:12px;margin-top:4px;">Feeling tired or tempted to quit? Activate stoic Batman & Alfred discipline commands anytime.</p>
+          </div>
+          <button class="btn-gold w-full" style="margin-top:10px;">IGNITE WILLPOWER</button>
+        </div>
+
+        <div class="bat-panel-cyan flex-col justify-between" style="cursor:pointer;" onclick="claimDailyFreeBox()">
+          <div>
+            <div class="flex justify-between items-center">
+              <span style="font-size:22px;">🎁</span>
+              <span id="free-box-status" class="badge" style="background:rgba(56,189,248,0.2);color:#7dd3fc;border:1px solid #38bdf8;">READY TO CLAIM</span>
+            </div>
+            <h4 class="font-hud c-cyan" style="font-size:14px;font-weight:800;margin-top:8px;">DAILY FREE SUPPLY BOX</h4>
+            <p class="c-muted" style="font-size:12px;margin-top:4px;">Resets daily! Claim a free random Egg, Vehicle, Company, Movie, or Real-Life Reward.</p>
+          </div>
+          <button id="btn-free-box" class="btn-cyan w-full" style="margin-top:10px;">CLAIM FREE BOX</button>
+        </div>
+      </div>
+
+      <!-- 5 STAT COLUMNS (Discipline, Physique, Academic, Handsome, YouTube) -->
+      <div class="bat-panel">
+        <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:12px;">
+          <div>
+            <h3 class="font-hud c-gold" style="font-size:16px;font-weight:900;">5 CORE ATTRIBUTE PILLARS (x1 TO x10 LEVEL DRAW)</h3>
+            <p class="c-muted" style="font-size:12px;">Every completed task rolls a random <strong class="c-gold">x1 to x10</strong> level multiplier boost for its pillar!</p>
+          </div>
+          <span class="font-mono c-emerald" style="font-size:11px;">DAILY LOGIN DISCIPLINE BONUS ACTIVE</span>
+        </div>
+        <div class="grid grid-5" id="stats-columns-grid"></div>
+      </div>
+
+      <!-- DAILY RESETTING CARDS: Music, Prayer, Fact, Pinned YouTube Mission -->
+      <div class="grid grid-4">
+        <div class="bat-panel-cyan flex-col justify-between">
+          <div>
+            <div class="flex justify-between font-hud c-cyan" style="font-size:11px;font-weight:800;margin-bottom:6px;">
+              <span>🎵 DAILY ENGLISH SONG</span>
+              <span class="font-mono c-muted" style="font-size:10px;">24H RESET</span>
+            </div>
+            <div id="daily-song-title" class="c-white" style="font-size:14px;font-weight:800;">Starboy</div>
+            <div id="daily-song-artist" class="c-gold" style="font-size:12px;margin-top:2px;">The Weeknd ft. Daft Punk</div>
+            <p id="daily-song-vibe" class="c-muted" style="font-size:11px;margin-top:6px;font-style:italic;">"Midnight Gotham Drive & Unstoppable Confidence"</p>
+          </div>
+          <button onclick="rerollDailyWidget('music')" class="btn-dark w-full" style="margin-top:10px;">↻ Next Daily Track</button>
+        </div>
+
+        <div class="bat-panel flex-col justify-between">
+          <div>
+            <div class="flex justify-between font-hud c-gold" style="font-size:11px;font-weight:800;margin-bottom:6px;">
+              <span>🙏 DAILY PRAYER</span>
+              <span class="font-mono c-muted" style="font-size:10px;">24H RESET</span>
+            </div>
+            <p id="daily-prayer-text" style="font-size:12px;line-height:1.45;font-style:italic;color:#e2e8f0;">
+              "Lord, grant Master Liam clarity of mind for his studies, strength of body for his training, peace over past heartbreaks, and wisdom to lead with integrity. Amen."
+            </p>
+          </div>
+          <button id="btn-pray" onclick="prayComplete()" class="btn-outline-gold w-full" style="margin-top:10px;">✨ AMEN (+DISCIPLINE)</button>
+        </div>
+
+        <div class="bat-panel-cyan flex-col justify-between">
+          <div>
+            <div class="flex justify-between font-hud c-cyan" style="font-size:11px;font-weight:800;margin-bottom:6px;">
+              <span>🧠 DAILY NEW FACT</span>
+              <span id="daily-fact-cat" class="font-mono c-emerald" style="font-size:10px;">PHYSICS</span>
+            </div>
+            <p id="daily-fact-text" style="font-size:12px;line-height:1.45;color:#e2e8f0;">
+              Quantum entanglement allows two particles to remain instantaneously connected across light-years—Einstein called it 'spooky action at a distance'.
+            </p>
+          </div>
+          <button onclick="rerollDailyWidget('fact')" class="btn-dark w-full" style="margin-top:10px;">↻ Next Daily Fact</button>
+        </div>
+
+        <div class="bat-panel flex-col justify-between">
+          <div>
+            <div class="flex justify-between font-hud c-rose" style="font-size:11px;font-weight:800;margin-bottom:6px;">
+              <span>🎬 PINNED YT IDEA</span>
+              <span class="font-mono c-muted" style="font-size:10px;">LOZZINIHO</span>
+            </div>
+            <div id="pinned-yt-title" class="c-white" style="font-size:13px;font-weight:800;">No YouTube idea pinned yet.</div>
+            <p id="pinned-yt-hook" class="c-muted" style="font-size:11px;margin-top:6px;">Open Lozziniho in Comms to generate 10 viral ideas & earn Credits!</p>
+          </div>
+          <button onclick="switchTab('comms'); selectCommsAgent('lozziniho');" class="btn-crimson w-full" style="margin-top:10px;">💡 OPEN LOZZINIHO</button>
+        </div>
+      </div>
+
+      <!-- Equipped Empire Fleet Summary -->
+      <div class="bat-panel">
+        <div class="flex items-center justify-between" style="margin-bottom:10px;">
+          <h3 class="font-hud c-gold" style="font-size:13px;font-weight:800;">ACTIVE EMPIRE FLEET & PORTFOLIO (EQUIPPED)</h3>
+          <button onclick="switchTab('inventory')" class="btn-dark" style="font-size:11px;">Manage Unlimited Vault →</button>
+        </div>
+        <div id="hud-equipped-showcase" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CALENDARS, QUESTS & EXAMS ==================== -->
+    <section id="tab-tasks" class="tab-content hidden flex-col gap-4">
+
+      <!-- Daily 3 Random Quests -->
+      <div class="bat-panel">
+        <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:12px;">
+          <div>
+            <h2 class="font-hud c-gold" style="font-size:17px;font-weight:900;">⚔️ DAILY 3 SYSTEM QUESTS (AUTO-RESETS DAILY)</h2>
+            <p class="c-muted" style="font-size:12px;">Complete daily missions for strict base Credits (50–100 × Multiplier), EXP & a Random Real-Life Reward!</p>
+          </div>
+          <span class="badge" style="background:rgba(245,197,66,0.15);color:#fde047;border:1px solid #f5c542;">3 QUESTS / DAY</span>
+        </div>
+        <div class="grid grid-3" id="daily-quests-list"></div>
+      </div>
+
+      <!-- 4 Calendars & Task Trackers -->
+      <div class="grid grid-2">
+        <!-- 1. Weekly Habit Calendar -->
+        <div class="bat-panel flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-hud c-gold" style="font-size:15px;font-weight:800;">1. HABIT CALENDAR (WEEKLY RECURRING)</h3>
+              <p class="c-muted" style="font-size:11px;">Set habits for specific days every week. Tick when done.</p>
+            </div>
+            <select id="habit-day-filter" onchange="renderTasksTab()">
+              <option value="TODAY">Today's Habits</option>
+              <option value="Mon">Monday</option>
+              <option value="Tue">Tuesday</option>
+              <option value="Wed">Wednesday</option>
+              <option value="Thu">Thursday</option>
+              <option value="Fri">Friday</option>
+              <option value="Sat">Saturday</option>
+              <option value="Sun">Sunday</option>
+              <option value="ALL">All Days</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="habit-input" type="text" class="flex-1" placeholder="New weekly habit..." />
+            <select id="habit-day-select">
+              <option value="Daily">Every Day</option>
+              <option value="Mon">Mon</option>
+              <option value="Tue">Tue</option>
+              <option value="Wed">Wed</option>
+              <option value="Thu">Thu</option>
+              <option value="Fri">Fri</option>
+              <option value="Sat">Sat</option>
+              <option value="Sun">Sun</option>
+            </select>
+            <button onclick="addHabit()" class="btn-gold">+ ADD</button>
+          </div>
+          <div id="habits-list" class="scroll-box flex-col gap-2"></div>
+        </div>
+
+        <!-- 2. Special Events Calendar -->
+        <div class="bat-panel-cyan flex-col gap-3">
+          <div>
+            <h3 class="font-hud c-cyan" style="font-size:15px;font-weight:800;">2. SPECIAL EVENTS CALENDAR</h3>
+            <p class="c-muted" style="font-size:11px;">Football competitions, major exams, and special dates.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="event-title-input" type="text" class="flex-1" placeholder="Event (e.g., Football Final)..." />
+            <input id="event-date-input" type="date" />
+            <button onclick="addSpecialEvent()" class="btn-cyan">+ ADD EVENT</button>
+          </div>
+          <div id="events-list" class="scroll-box flex-col gap-2"></div>
+        </div>
+
+        <!-- 3. Academic To-Do List -->
+        <div class="bat-panel flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-hud c-indigo" style="font-size:15px;font-weight:800;">3. ACADEMIC TO-DO LIST (DAILY RESET)</h3>
+              <p class="c-muted" style="font-size:11px;">Homework & revision with deadlines. Boosts Academic Level.</p>
+            </div>
+            <span class="badge" style="background:rgba(129,140,248,0.2);color:#a5b4fc;border:1px solid #818cf8;">DAILY</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="todo-input" type="text" class="flex-1" placeholder="Homework / Past paper..." />
+            <input id="todo-deadline" type="time" value="21:00" />
+            <button onclick="addAcademicTodo()" class="btn-cyan" style="background:#818cf8;">+ ADD</button>
+          </div>
+          <div id="todos-list" class="scroll-box flex-col gap-2"></div>
+        </div>
+
+        <!-- 4. Work Box -->
+        <div class="bat-panel-cyan flex-col gap-3">
+          <div>
+            <h3 class="font-hud c-emerald" style="font-size:15px;font-weight:800;">4. WORK BOX (WORKOUT • SKINCARE • YOUTUBE)</h3>
+            <p class="c-muted" style="font-size:11px;">Non-academic habits with deadlines & category stat routing.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="work-input" type="text" class="flex-1" placeholder="Task description..." />
+            <select id="work-cat-select">
+              <option value="workout">💪 Workout (Physique)</option>
+              <option value="skincare">✨ Skincare (Handsome)</option>
+              <option value="youtube">🎬 YouTube (YouTube)</option>
+            </select>
+            <input id="work-deadline" type="time" value="20:00" />
+            <button onclick="addWorkTask()" class="btn-emerald">+ ADD</button>
+          </div>
+          <div id="work-list" class="scroll-box flex-col gap-2"></div>
+        </div>
+      </div>
+
+      <!-- HKDSE Unit Test Evaluator & Custom Reward Roulette -->
+      <div class="grid grid-2">
+        <div class="bat-panel flex-col gap-3">
+          <div>
+            <h3 class="font-hud c-gold" style="font-size:15px;font-weight:800;">🎓 HKDSE UNIT TEST & EXAM EVALUATOR (7 LEVELS)</h3>
+            <p class="c-muted" style="font-size:11px;">Enter percentage score (1%–100%). 5** (88–100%) awards maximum Credits & Academic EXP.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="exam-subject" type="text" class="flex-1" placeholder="Subject (e.g., Physics, Math)..." />
+            <input id="exam-score" type="number" min="1" max="100" style="width:110px;" placeholder="Score % (1-100)" />
+            <button onclick="submitUnitTest()" class="btn-gold">GRADE & CLAIM</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:10px;" class="font-mono">
+            <div class="sub-card" style="padding:5px;border-color:#f5c542;color:#fde047;"><strong>5**</strong><br>88-100%</div>
+            <div class="sub-card" style="padding:5px;color:#fcd34d;"><strong>5*</strong><br>81-88%</div>
+            <div class="sub-card" style="padding:5px;color:#38bdf8;"><strong>5</strong><br>75-81%</div>
+            <div class="sub-card" style="padding:5px;color:#34d399;"><strong>4</strong><br>65-75%</div>
+            <div class="sub-card" style="padding:5px;color:#cbd5e1;"><strong>3</strong><br>50-65%</div>
+            <div class="sub-card" style="padding:5px;color:#fb923c;"><strong>2</strong><br>30-50%</div>
+            <div class="sub-card" style="padding:5px;color:#f87171;"><strong>1</strong><br>1-30%</div>
+          </div>
+          <div id="exam-history-list" class="scroll-box flex-col gap-1" style="max-height:150px;"></div>
+        </div>
+
+        <div class="bat-panel-cyan flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-hud c-cyan" style="font-size:15px;font-weight:800;">🎁 REAL-LIFE REWARD ROULETTE</h3>
+              <p class="c-muted" style="font-size:11px;">Awarded randomly after tasks. Add custom rewards or toggle off unwanted ones.</p>
+            </div>
+            <button onclick="spinRandomReward(true)" class="btn-outline-gold">🎲 TEST SPIN</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="custom-reward-input" type="text" class="flex-1" placeholder="Type custom reward..." />
+            <button onclick="addCustomReward()" class="btn-cyan">+ ADD</button>
+          </div>
+          <div id="rewards-pool-list" class="flex flex-wrap gap-2 scroll-box" style="max-height:185px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EMPIRE SHOP & 100 EGGS ==================== -->
+    <section id="tab-shop" class="tab-content hidden flex-col gap-4">
+      <div class="bat-panel flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-hud c-gold" style="font-size:18px;font-weight:900;">WAYNE ENTERPRISES // GLOBAL ACQUISITION SHOP</h2>
+          <p class="c-muted" style="font-size:12px;">100 Eggs (20 species each, up to x10,000+ Secret), 50 Vehicles (Daily Rotation), 100 Companies, 100 Movies, 100 Footballers, 130 Celebrities (+/s), 100 Landmarks & Tech Items (+/m).</p>
+        </div>
+        <input id="shop-search" oninput="renderShop()" type="text" placeholder="Search catalog..." style="width:220px;" />
+      </div>
+
+      <div class="nav-strip" id="shop-subtabs" style="padding-top:0;">
+        <button data-scat="eggs" class="shop-cat-btn nav-btn active">🥚 100 EGGS GACHA</button>
+        <button data-scat="vehicles" class="shop-cat-btn nav-btn">🏎️ 50 VEHICLES</button>
+        <button data-scat="companies" class="shop-cat-btn nav-btn">🏢 100 COMPANIES</button>
+        <button data-scat="movies" class="shop-cat-btn nav-btn">🎬 100 MOVIES</button>
+        <button data-scat="footballers" class="shop-cat-btn nav-btn">⚽ 100 FOOTBALLERS</button>
+        <button data-scat="celebrities" class="shop-cat-btn nav-btn">🌟 130 CELEBRITIES (+/s)</button>
+        <button data-scat="landmarks" class="shop-cat-btn nav-btn">🏟️ 100 LANDMARKS</button>
+        <button data-scat="items" class="shop-cat-btn nav-btn">🎮 TECH & ITEMS (+/m)</button>
+        <button data-scat="rewards" class="shop-cat-btn nav-btn">🎟️ BUY REWARDS</button>
+      </div>
+
+      <div id="shop-banner" class="bat-panel-cyan" style="padding:10px 14px;font-size:12px;"></div>
+      <div id="shop-grid" class="grid grid-4"></div>
+      <div id="shop-pagination" class="flex items-center justify-center gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 4: UNLIMITED INVENTORY & INCUBATOR ==================== -->
+    <section id="tab-inventory" class="tab-content hidden flex-col gap-4">
+      <div class="bat-panel flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-hud c-gold" style="font-size:18px;font-weight:900;">🎒 UNLIMITED EMPIRE VAULT & BIO-INCUBATOR</h2>
+          <p class="c-muted" style="font-size:12px;">Unlimited slots! Equip all Celebrities, Footballers, Vehicles, Companies, Movies, Landmarks & Items simultaneously.</p>
+        </div>
+        <button onclick="equipAllEmpireAssets()" class="btn-gold">⚡ EQUIP ALL EMPIRE ASSETS</button>
+      </div>
+
+      <div class="bat-panel-cyan">
+        <div class="flex items-center justify-between" style="margin-bottom:10px;">
+          <h3 class="font-hud c-cyan" style="font-size:14px;font-weight:800;">🥚 BIO-INCUBATOR (COMPLETE TASKS TO HATCH EGGS)</h3>
+          <span class="font-mono c-muted" style="font-size:12px;">Incubating: <strong id="inv-egg-count" class="c-white">0</strong></span>
+        </div>
+        <div id="incubator-grid" class="grid grid-4"></div>
+      </div>
+
+      <div class="nav-strip" id="inv-subtabs" style="padding-top:0;">
+        <button data-icat="pets" class="inv-cat-btn nav-btn active">🐾 PETS</button>
+        <button data-icat="celebrities" class="inv-cat-btn nav-btn">🌟 CELEBRITIES</button>
+        <button data-icat="footballers" class="inv-cat-btn nav-btn">⚽ FOOTBALLERS</button>
+        <button data-icat="vehicles" class="inv-cat-btn nav-btn">🏎️ VEHICLES</button>
+        <button data-icat="companies" class="inv-cat-btn nav-btn">🏢 COMPANIES</button>
+        <button data-icat="movies" class="inv-cat-btn nav-btn">🎬 MOVIES</button>
+        <button data-icat="landmarks" class="inv-cat-btn nav-btn">🏟️ LANDMARKS</button>
+        <button data-icat="items" class="inv-cat-btn nav-btn">🎮 ITEMS</button>
+      </div>
+
+      <div id="inventory-grid" class="grid grid-4"></div>
+    </section>
+
+    <!-- ==================== TAB 5: GOTHAM CITY & BEAST ARENA ==================== -->
+    <section id="tab-gotham" class="tab-content hidden flex-col gap-4">
+      <div class="bat-panel flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-hud c-gold" style="font-size:17px;font-weight:900;">🌃 GOTHAM METROPOLIS LIVE VIEWPORT</h2>
+            <p class="c-muted" style="font-size:12px;">Switch Night Neon, Morning, Afternoon & weather. Spot your equipped Celebrities & Footballers walking the streets!</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <div class="flex gap-1">
+              <button onclick="setCityTime('night')" id="city-time-night" class="btn-gold">🌙 NIGHT NEON</button>
+              <button onclick="setCityTime('morning')" id="city-time-morning" class="btn-dark">🌅 MORNING</button>
+              <button onclick="setCityTime('afternoon')" id="city-time-afternoon" class="btn-dark">☀️ AFTERNOON</button>
+            </div>
+            <div class="flex gap-1">
+              <button onclick="setCityWeather('clear')" id="city-weather-clear" class="btn-cyan">✨ CLEAR</button>
+              <button onclick="setCityWeather('rain')" id="city-weather-rain" class="btn-dark">🌧️ RAIN</button>
+              <button onclick="setCityWeather('cyberfog')" id="city-weather-cyberfog" class="btn-dark">🌫️ NEON FOG</button>
+            </div>
+          </div>
+        </div>
+        <div style="width:100%;height:290px;border-radius:12px;overflow:hidden;border:1px solid rgba(245,197,66,0.35);">
+          <canvas id="gotham-canvas" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+      </div>
+
+      <!-- Animal Fight Arena -->
+      <div class="bat-panel-cyan flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-hud c-cyan" style="font-size:17px;font-weight:900;">🦁 APEX BEAST ARENA // PREDICTION WAGERING</h3>
+            <p class="c-muted" style="font-size:12px;">Choose venue & predict the winner! Win = Multiplied Payout. Loss = 1/3 Scaled Multiplier Penalty.</p>
+          </div>
+          <select id="arena-venue-select" onchange="updateArenaVenue()">
+            <option value="city">🌃 Neon City Rooftop</option>
+            <option value="zoo">🦁 Gotham Grand Zoo</option>
+            <option value="sea">🌊 Abyssal Deep Sea</option>
+            <option value="temple">⛩️ Ancient Dragon Temple</option>
+          </select>
+        </div>
+
+        <div id="arena-stage" style="border-radius:12px;border:1px solid rgba(56,189,248,0.35);padding:20px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#0f172a,#1e1b4b,#05070a);">
+          <div class="flex justify-between items-center font-hud" style="font-size:12px;">
+            <span id="arena-venue-badge" class="c-gold">🌃 NEON CITY ROOFTOP</span>
+            <span id="arena-status-text" class="c-cyan">PICK YOUR CHAMPION & WAGER</span>
+          </div>
+          <div class="flex items-center justify-around" style="margin:16px 0;">
+            <div class="text-center">
+              <div id="arena-f1-emoji" style="font-size:64px;user-select:none;">🐅</div>
+              <div id="arena-f1-name" class="font-hud c-gold" style="font-size:13px;font-weight:800;margin-top:6px;">Cyber Tiger</div>
+            </div>
+            <div class="font-hud c-rose" style="font-size:26px;font-weight:900;">VS</div>
+            <div class="text-center">
+              <div id="arena-f2-emoji" style="font-size:64px;user-select:none;">🦍</div>
+              <div id="arena-f2-name" class="font-hud c-cyan" style="font-size:13px;font-weight:800;margin-top:6px;">Titan Gorilla</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <input id="arena-wager-input" type="number" min="10" value="100" style="width:120px;" />
+            <button id="btn-bet-1" onclick="startAnimalFight(1)" class="btn-gold">BET LEFT WINS</button>
+            <button id="btn-bet-2" onclick="startAnimalFight(2)" class="btn-cyan">BET RIGHT WINS</button>
+            <button onclick="randomizeArenaFighters()" class="btn-dark">🔄 NEW MATCHUP</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: TRADING (ALL 100 COMPANIES) & PHILANTHROPY ==================== -->
+    <section id="tab-finance" class="tab-content hidden flex-col gap-4">
+      <div class="bat-panel flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-hud c-gold" style="font-size:18px;font-weight:900;">📈 WAYNE GLOBAL EXCHANGE (100 LIVE COMPANIES)</h2>
+            <p class="c-muted" style="font-size:12px;">Live auto-moving candlesticks & trendlines. Scroll all 100 companies below and enter any Credit amount to Buy or Sell shares!</p>
+          </div>
+          <select id="stock-selector" onchange="selectStockChart(this.value)" style="max-width:240px;"></select>
+        </div>
+
+        <!-- Featured Candlestick Terminal -->
+        <div class="grid grid-2">
+          <div class="sub-card">
+            <div class="flex justify-between items-center" style="margin-bottom:8px;">
+              <div>
+                <strong id="chart-stock-name" class="font-hud c-white" style="font-size:14px;">Wayne Robotics Corp</strong>
+                <span id="chart-stock-price" class="font-mono c-gold" style="margin-left:8px;font-size:14px;">$25.00</span>
+              </div>
+              <span id="chart-stock-change" class="font-mono c-emerald" style="font-size:12px;font-weight:800;">+0.00%</span>
+            </div>
+            <div style="width:100%;height:210px;">
+              <canvas id="stock-canvas" style="width:100%;height:100%;display:block;"></canvas>
+            </div>
+          </div>
+
+          <div class="bat-panel-cyan flex-col justify-between gap-3">
+            <div class="flex-col gap-2">
+              <h4 class="font-hud c-cyan" style="font-size:14px;font-weight:800;">QUICK TERMINAL ORDER</h4>
+              <div class="c-muted" style="font-size:12px;">Held Value: <strong id="stock-holding-val" class="font-mono c-white">0</strong> Credits</div>
+              <div class="c-muted" style="font-size:12px;">Unrealized Return: <strong id="stock-holding-pnl" class="font-mono c-emerald">+0 (0.00%)</strong></div>
+              <input id="stock-invest-amount" type="number" min="10" value="500" placeholder="Credits amount..." />
+            </div>
+            <div class="grid grid-2">
+              <button onclick="buyStockShares()" class="btn-emerald">BUY / INVEST</button>
+              <button onclick="sellStockShares()" class="btn-crimson">SELL ALL</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Portfolio Positions -->
+        <div>
+          <div class="font-hud c-muted" style="font-size:11px;font-weight:800;margin-bottom:6px;">ACTIVE POSITIONS SUMMARY:</div>
+          <div id="portfolio-positions-grid" class="grid grid-4"></div>
+        </div>
+
+        <!-- ALL 100 COMPANIES SCROLLABLE ORDER BOOK -->
+        <div style="border-top:1px solid #1e293b;padding-top:14px;" class="flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-hud c-cyan" style="font-size:15px;font-weight:900;">📊 ALL 100 LISTED COMPANIES (SCROLL & BUY / SELL DIRECTLY)</h3>
+              <p class="c-muted" style="font-size:11px;">Insert any Credit amount directly beneath any company to Buy or Sell shares in real time.</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="trading-search-input" oninput="filterTradingCards()" type="text" placeholder="Filter 100 companies..." style="width:210px;" />
+              <button onclick="document.getElementById('trading-search-input').value=''; filterTradingCards();" class="btn-dark">ALL (100)</button>
+            </div>
+          </div>
+          <div id="all-stocks-scroll-grid" class="grid grid-3 scroll-tall"></div>
+        </div>
+      </div>
+
+      <!-- Wayne Foundation Philanthropy / Donations -->
+      <div class="bat-panel flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-hud c-emerald" style="font-size:17px;font-weight:900;">🤝 WAYNE FOUNDATION // PHILANTHROPY & DONATIONS</h3>
+            <p class="c-muted" style="font-size:12px;">Donate Credits to help people in need and fund community institutions. Receive gratitude & Discipline EXP.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="c-muted" style="font-size:12px;">Amount:</span>
+            <input id="donation-amount" type="number" min="10" value="250" style="width:110px;" />
+          </div>
+        </div>
+
+        <div id="donation-gratitude-box" class="hidden sub-card flex items-center gap-3" style="border-color:#10b981;background:rgba(6,78,59,0.35);">
+          <span id="donation-gratitude-emoji" style="font-size:28px;">🙏</span>
+          <div>
+            <div class="font-hud c-emerald" style="font-size:12px;font-weight:800;">WAYNE PHILANTHROPY DISPATCH</div>
+            <p id="donation-gratitude-text" style="font-size:12px;margin-top:2px;"></p>
+          </div>
+        </div>
+
+        <div id="donation-causes-grid" class="grid grid-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: COMBAT & TACTICAL ARCADE ==================== -->
+    <section id="tab-arcade" class="tab-content hidden flex-col gap-4">
+      <div class="bat-panel flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-hud c-gold" style="font-size:17px;font-weight:900;">🥊 GOTHAM COMBAT & TACTICAL ARCADE</h2>
+          <p class="c-muted" style="font-size:12px;">Win matches to earn multiplied Credits. Losing deducts <strong class="c-rose">1/3 × your active multiplier</strong>!</p>
+        </div>
+        <div class="flex flex-wrap gap-1" id="arcade-selector">
+          <button data-game="sf" class="game-tab-btn nav-btn active">🥋 STREET FIGHTER</button>
+          <button data-game="mech" class="game-tab-btn nav-btn">🤖 MECH BRAWL</button>
+          <button data-game="ttt" class="game-tab-btn nav-btn">⭕ TIC-TAC-TOE</button>
+          <button data-game="snake" class="game-tab-btn nav-btn">🐍 CYBER SNAKE</button>
+          <button data-game="pong" class="game-tab-btn nav-btn">🏓 NEON PONG</button>
+        </div>
+      </div>
+
+      <!-- 1. Street Fighter -->
+      <div id="game-panel-sf" class="game-panel bat-panel flex-col gap-3">
+        <div class="flex justify-between items-center">
+          <h3 class="font-hud c-gold" style="font-size:14px;">STREET FIGHTER // GOTHAM DOJO</h3>
+          <button onclick="initStreetFighter()" class="btn-gold">START / RESET FIGHT</button>
+        </div>
+        <div style="width:100%;height:260px;background:#000;border-radius:10px;border:1px solid rgba(245,197,66,0.3);overflow:hidden;">
+          <canvas id="sf-canvas" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div class="flex gap-2">
+            <button onmousedown="sfInput('left',true)" onmouseup="sfInput('left',false)" ontouchstart="sfInput('left',true)" ontouchend="sfInput('left',false)" class="btn-dark" style="padding:12px 18px;">◀</button>
+            <button onmousedown="sfInput('jump',true)" onmouseup="sfInput('jump',false)" ontouchstart="sfInput('jump',true)" ontouchend="sfInput('jump',false)" class="btn-dark" style="padding:12px 16px;">▲ JUMP</button>
+            <button onmousedown="sfInput('right',true)" onmouseup="sfInput('right',false)" ontouchstart="sfInput('right',true)" ontouchend="sfInput('right',false)" class="btn-dark" style="padding:12px 18px;">▶</button>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="sfAttack('punch')" class="btn-gold" style="padding:12px 16px;">👊 PUNCH</button>
+            <button onclick="sfAttack('kick')" class="btn-cyan" style="padding:12px 16px;">🦵 KICK</button>
+            <button onclick="sfAttack('hadouken')" class="btn-crimson" style="padding:12px 16px;">🔥 BLAST</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Mech Brawl -->
+      <div id="game-panel-mech" class="game-panel hidden bat-panel-cyan flex-col gap-3">
+        <div class="flex justify-between items-center">
+          <h3 class="font-hud c-cyan" style="font-size:14px;">TITAN MECH ARENA // ROBOT COMBAT</h3>
+          <button onclick="initMechGame()" class="btn-cyan">DEPLOY MECH</button>
+        </div>
+        <div style="width:100%;height:260px;background:#000;border-radius:10px;border:1px solid rgba(56,189,248,0.3);overflow:hidden;">
+          <canvas id="mech-canvas" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div class="flex gap-2">
+            <button onmousedown="mechMove(-1)" onmouseup="mechMove(0)" ontouchstart="mechMove(-1)" ontouchend="mechMove(0)" class="btn-dark" style="padding:12px 18px;">◀</button>
+            <button onclick="mechBoost()" class="btn-dark" style="padding:12px 14px;">🚀 THRUST</button>
+            <button onmousedown="mechMove(1)" onmouseup="mechMove(0)" ontouchstart="mechMove(1)" ontouchend="mechMove(0)" class="btn-dark" style="padding:12px 18px;">▶</button>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="mechFire('laser')" class="btn-cyan" style="padding:12px 16px;">⚡ LASER</button>
+            <button onclick="mechFire('rocket')" class="btn-gold" style="padding:12px 16px;">🚀 ROCKET</button>
+            <button onclick="mechShield()" class="btn-emerald" style="padding:12px 16px;">🛡️ SHIELD</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Tic-Tac-Toe -->
+      <div id="game-panel-ttt" class="game-panel hidden bat-panel flex-col items-center gap-3">
+        <div class="flex justify-between items-center w-full" style="max-width:340px;">
+          <h3 class="font-hud c-gold" style="font-size:14px;">TACTICAL TIC-TAC-TOE</h3>
+          <button onclick="initTTT()" class="btn-gold">RESET</button>
+        </div>
+        <div id="ttt-board" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:240px;height:240px;"></div>
+        <p id="ttt-status" class="font-mono c-cyan" style="font-size:12px;">Your turn (X)</p>
+      </div>
+
+      <!-- 4. Cyber Snake -->
+      <div id="game-panel-snake" class="game-panel hidden bat-panel-cyan flex-col items-center gap-3">
+        <div class="flex justify-between items-center w-full" style="max-width:460px;">
+          <h3 class="font-hud c-cyan" style="font-size:14px;">CYBER SNAKE (REACH 8 ORBS TO WIN)</h3>
+          <button onclick="initSnake()" class="btn-cyan">START SNAKE</button>
+        </div>
+        <div style="width:100%;max-width:460px;height:240px;background:#000;border-radius:10px;border:1px solid rgba(56,189,248,0.3);overflow:hidden;">
+          <canvas id="snake-canvas" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,48px);gap:6px;">
+          <div></div><button onclick="setSnakeDir(0,-1)" class="btn-dark" style="padding:10px;">▲</button><div></div>
+          <button onclick="setSnakeDir(-1,0)" class="btn-dark" style="padding:10px;">◀</button>
+          <button onclick="setSnakeDir(0,1)" class="btn-dark" style="padding:10px;">▼</button>
+          <button onclick="setSnakeDir(1,0)" class="btn-dark" style="padding:10px;">▶</button>
+        </div>
+      </div>
+
+      <!-- 5. Neon Ping Pong -->
+      <div id="game-panel-pong" class="game-panel hidden bat-panel flex-col items-center gap-3">
+        <div class="flex justify-between items-center w-full" style="max-width:460px;">
+          <h3 class="font-hud c-gold" style="font-size:14px;">NEON PING PONG (FIRST TO 5 WINS)</h3>
+          <button onclick="initPong()" class="btn-gold">START MATCH</button>
+        </div>
+        <div style="width:100%;max-width:460px;height:240px;background:#000;border-radius:10px;border:1px solid rgba(245,197,66,0.3);overflow:hidden;">
+          <canvas id="pong-canvas" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+        <div class="flex gap-3">
+          <button onmousedown="pongMove(-1)" onmouseup="pongMove(0)" ontouchstart="pongMove(-1)" ontouchend="pongMove(0)" class="btn-dark" style="padding:10px 22px;">▲ UP</button>
+          <button onmousedown="pongMove(1)" onmouseup="pongMove(0)" ontouchstart="pongMove(1)" ontouchend="pongMove(0)" class="btn-dark" style="padding:10px 22px;">▼ DOWN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 8: TRI-AI COMMS (JARVIS, KYLA, LOZZINIHO) ==================== -->
+    <section id="tab-comms" class="tab-content hidden">
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+        <div class="bat-panel flex-col gap-2">
+          <h2 class="font-hud c-gold" style="font-size:14px;font-weight:900;margin-bottom:4px;">ENCRYPTED COMMS</h2>
+          <button onclick="selectCommsAgent('jarvis')" id="agent-btn-jarvis" class="btn-outline-gold text-left" style="padding:12px;">
+            <div class="font-hud" style="font-size:12px;">🤖 JARVIS (BEST FRIEND)</div>
+            <div class="c-muted" style="font-size:10px;font-weight:400;">Knows Master Liam's secrets & grind</div>
+          </button>
+          <button onclick="selectCommsAgent('kyla')" id="agent-btn-kyla" class="btn-dark text-left" style="padding:12px;">
+            <div class="font-hud c-pink" style="font-size:12px;">💖 KYLA (GIRLFRIEND)</div>
+            <div class="c-muted" style="font-size:10px;font-weight:400;">Affectionate & supportive companion</div>
+          </button>
+          <button onclick="selectCommsAgent('lozziniho')" id="agent-btn-lozziniho" class="btn-dark text-left" style="padding:12px;">
+            <div class="font-hud c-rose" style="font-size:12px;">🎬 LOZZINIHO (YT DIRECTOR)</div>
+            <div class="c-muted" style="font-size:10px;font-weight:400;">10 Unlimited Viral YouTube Ideas</div>
+          </button>
+        </div>
+
+        <div class="bat-panel-cyan" style="grid-column:span 2;min-height:460px;display:flex;flex-direction:column;">
+          <div id="comms-chat-view" class="flex-col justify-between flex-1">
+            <div class="flex justify-between items-center" style="border-bottom:1px solid #1e293b;padding-bottom:8px;margin-bottom:10px;">
+              <div>
+                <h3 id="active-agent-name" class="font-hud c-gold" style="font-size:14px;font-weight:800;">JARVIS // TACTICAL BROTHER</h3>
+                <p id="active-agent-desc" class="c-muted" style="font-size:11px;">Online • Encrypted Neural Link</p>
+              </div>
+              <button onclick="clearCurrentChat()" class="btn-dark" style="font-size:10px;">Clear Log</button>
+            </div>
+            <div id="comms-messages" class="scroll-box flex-col gap-2 flex-1" style="max-height:340px;margin-bottom:10px;"></div>
+            <div class="flex gap-2">
+              <input id="comms-input" type="text" class="flex-1" placeholder="Message Jarvis..." onkeydown="if(event.key==='Enter') sendCommsMessage()" />
+              <button onclick="sendCommsMessage()" class="btn-gold">SEND</button>
+            </div>
+          </div>
+
+          <div id="comms-lozziniho-view" class="hidden flex-col gap-3">
+            <div class="flex flex-wrap justify-between items-center gap-2" style="border-bottom:1px solid #1e293b;padding-bottom:8px;">
+              <div>
+                <h3 class="font-hud c-rose" style="font-size:15px;font-weight:900;">🎬 LOZZINIHO // YOUTUBE VIRAL ENGINE</h3>
+                <p class="c-muted" style="font-size:11px;">Generate 10 high-CTR YouTube titles infinitely. Click CHOOSE to earn Credits & pin to HUD!</p>
+              </div>
+              <button onclick="generateLozzinihoIdeas()" class="btn-crimson">⚡ GENERATE 10 NEW IDEAS</button>
+            </div>
+            <div id="lozziniho-ideas-grid" class="grid grid-2 scroll-box" style="max-height:380px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS & NOTIFICATIONS ==================== -->
+
+  <!-- Reward & Level Wheel Modal -->
+  <div id="modal-reward" class="modal-backdrop hidden">
+    <div class="bat-panel modal-box text-center flex-col gap-3" style="border:2px solid var(--gold);">
+      <div class="font-mono c-cyan" style="font-size:10px;">MISSION ACCOMPLISHED // ALFRED REWARD PROTOCOL</div>
+      <h3 id="modal-reward-title" class="font-hud c-gold" style="font-size:20px;font-weight:900;">TASK COMPLETED!</h3>
+      <div class="grid grid-2">
+        <div class="sub-card">
+          <div class="c-muted" style="font-size:10px;">CREDITS EARNED</div>
+          <div id="modal-reward-credits" class="font-mono c-gold" style="font-size:18px;font-weight:900;">+0</div>
+        </div>
+        <div class="sub-card">
+          <div class="c-muted" style="font-size:10px;">LEVEL DRAW WHEEL</div>
+          <div id="modal-reward-leveldraw" class="font-hud c-emerald" style="font-size:18px;font-weight:900;">+1 LVL</div>
+        </div>
+      </div>
+      <div class="sub-card" style="border-color:rgba(245,197,66,0.45);">
+        <div class="font-mono c-gold" style="font-size:10px;margin-bottom:4px;">🎁 REAL-LIFE REWARD UNLOCKED:</div>
+        <div id="modal-reward-prize" class="font-hud c-white" style="font-size:15px;font-weight:800;">20 minutes of watching YouTube</div>
+      </div>
+      <div class="flex justify-center gap-2">
+        <button onclick="rerollModalReward()" class="btn-dark">🎲 REROLL REWARD</button>
+        <button onclick="closeModal('modal-reward')" class="btn-gold">CLAIM & CONTINUE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Energy Warmup Modal -->
+  <div id="modal-warmup" class="modal-backdrop hidden">
+    <div class="bat-panel modal-box flex-col gap-3" style="border-color:var(--emerald);">
+      <div class="flex justify-between items-center">
+        <span class="font-hud c-emerald" style="font-size:14px;font-weight:900;">⚡ ENERGY IGNITION DRILL</span>
+        <button onclick="closeModal('modal-warmup')" class="btn-dark" style="padding:4px 8px;">✕</button>
+      </div>
+      <div class="sub-card text-center" style="padding:18px;">
+        <div style="font-size:36px;margin-bottom:6px;">🔥</div>
+        <h4 id="warmup-activity-text" class="font-hud c-white" style="font-size:17px;font-weight:900;">20 Push-Ups (Explosive)</h4>
+        <p class="c-muted" style="font-size:11px;margin-top:4px;">Complete this drill to boost energy, Physique EXP & Credits!</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="pickRandomWarmup()" class="btn-dark flex-1">🔄 ANOTHER DRILL</button>
+        <button onclick="completeWarmup()" class="btn-emerald flex-1">✅ DONE (+PHYSIQUE)</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="custom-warmup-input" type="text" class="flex-1" placeholder="Add your own energetic activity..." />
+        <button onclick="addCustomWarmup()" class="btn-cyan">+ ADD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Motivation Modal -->
+  <div id="modal-motivation" class="modal-backdrop hidden">
+    <div class="bat-panel modal-box flex-col gap-3" style="border-color:var(--gold);">
+      <div class="flex justify-between items-center">
+        <span class="font-hud c-gold" style="font-size:14px;font-weight:900;">🦇 ALFRED // STOIC OVERRIDE</span>
+        <button onclick="closeModal('modal-motivation')" class="btn-dark" style="padding:4px 8px;">✕</button>
+      </div>
+      <div class="sub-card text-center" style="padding:18px;">
+        <p id="motivation-quote-text" style="font-size:14px;line-height:1.5;font-style:italic;color:#f8fafc;">"Why do we fall, Master Liam? So that we can learn to pick ourselves up."</p>
+        <div id="motivation-quote-author" class="font-hud c-gold" style="font-size:11px;margin-top:8px;">— ALFRED PENNYWORTH</div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="nextMotivationQuote()" class="btn-outline-gold flex-1">⚡ NEXT PROTOCOL</button>
+        <button onclick="closeModal('modal-motivation')" class="btn-gold flex-1">I AM READY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save / Load Progress Code Vault Modal -->
+  <div id="modal-save-vault" class="modal-backdrop hidden">
+    <div class="bat-panel modal-box flex-col gap-3" style="border:2px solid var(--cyan);">
+      <div class="flex justify-between items-center">
+        <div>
+          <div class="font-mono c-cyan" style="font-size:10px;">WAYNE ENCRYPTED BACKUP VAULT</div>
+          <h3 class="font-hud c-gold" style="font-size:16px;font-weight:900;">💾 SAVE & LOAD PROGRESS CODE</h3>
+        </div>
+        <button onclick="closeModal('modal-save-vault')" class="btn-dark" style="padding:4px 8px;">✕</button>
+      </div>
+
+      <div class="grid grid-3 text-center font-mono">
+        <div class="sub-card">
+          <div class="c-muted" style="font-size:9px;">SAVED CREDITS</div>
+          <div id="vault-snap-credits" class="c-gold" style="font-size:13px;font-weight:900;">250</div>
+        </div>
+        <div class="sub-card">
+          <div class="c-muted" style="font-size:9px;">TOTAL EXP</div>
+          <div id="vault-snap-exp" class="c-cyan" style="font-size:13px;font-weight:900;">0</div>
+        </div>
+        <div class="sub-card">
+          <div class="c-muted" style="font-size:9px;">TOTAL LEVELS</div>
+          <div id="vault-snap-levels" class="c-emerald" style="font-size:13px;font-weight:900;">5</div>
+        </div>
+      </div>
+
+      <div class="flex-col gap-2">
+        <label class="font-hud c-gold" style="font-size:11px;">1. COPYABLE SAVE CODE (CREDITS, EXP & EMPIRE):</label>
+        <textarea id="save-code-export" readonly rows="3" class="font-mono" style="font-size:10px;resize:none;"></textarea>
+        <div class="flex gap-2">
+          <button onclick="copySaveCode()" class="btn-gold flex-1">📋 COPY SAVE CODE</button>
+          <button onclick="forceManualSave()" class="btn-emerald">⚡ SAVE NOW</button>
+        </div>
+      </div>
+
+      <div class="flex-col gap-2" style="border-top:1px solid #1e293b;padding-top:10px;">
+        <label class="font-hud c-cyan" style="font-size:11px;">2. RESTORE FROM CODE (PASTE SAVE CODE OR CREDITS/EXP):</label>
+        <textarea id="save-code-import" rows="2" class="font-mono" style="font-size:10px;resize:none;" placeholder="Paste ALFRED-SAVE://... code or legacy credits/exp text..."></textarea>
+        <div class="flex gap-2">
+          <button onclick="importSaveCode()" class="btn-cyan flex-1">📥 LOAD PROGRESS CODE</button>
+          <button id="btn-reset-confirm" onclick="handleSystemReset()" class="btn-crimson">🗑️ RESET</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="hud-toast" class="bat-panel toast-box hidden" style="padding:10px 14px;">
+    <div class="flex items-center gap-2">
+      <span id="toast-icon" style="font-size:18px;">🦇</span>
+      <div id="toast-msg" style="font-size:12px;font-weight:600;">System Ready</div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   ALFRED // BAT-COMPUTER LIFE & EMPIRE SYSTEM — ZERO-BLOCKING ENGINE
+   ============================================================================ */
+
+function formatNum(n) {
+  if (isNaN(n) || n === null) return "0";
+  const abs = Math.abs(n);
+  const sign = n < 0 ? "-" : "";
+  if (abs < 1000) return sign + Math.floor(abs).toLocaleString();
+  const units = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp"];
+  const tier = Math.min(Math.floor(Math.log10(abs) / 3), units.length - 1);
+  const scaled = abs / Math.pow(10, tier * 3);
+  return sign + scaled.toFixed(scaled >= 100 ? 1 : 2) + units[tier];
+}
+
+// --- CATALOGS (100 EGGS, 50 VEHICLES, 100 COMPANIES, 100 MOVIES, 100 FOOTBALLERS, 130 CELEBRITIES, 100 LANDMARKS, ITEMS) ---
+const EGG_SHELL_STYLES = [
+  { emoji: "🥚", color: "#9ca3af", pattern: "Obsidian" },
+  { emoji: "🟢", color: "#10b981", pattern: "Emerald" },
+  { emoji: "🔵", color: "#38bdf8", pattern: "Cobalt" },
+  { emoji: "🟣", color: "#a855f7", pattern: "Amethyst" },
+  { emoji: "🟡", color: "#f5c542", pattern: "Auric" },
+  { emoji: "🔴", color: "#ef4444", pattern: "Crimson" },
+  { emoji: "🔮", color: "#ec4899", pattern: "Nebula" },
+  { emoji: "💠", color: "#06b6d4", pattern: "Diamond" },
+  { emoji: "☄️", color: "#f97316", pattern: "Solar" },
+  { emoji: "🌌", color: "#818cf8", pattern: "Cosmic" }
+];
+
+const PET_SPECIES = [
+  { name: "Shadow Bat", emoji: "🦇" }, { name: "Cyber Wolf", emoji: "🐺" }, { name: "Mecha Falcon", emoji: "🦅" },
+  { name: "Neon Tiger", emoji: "🐅" }, { name: "Void Panther", emoji: "🐆" }, { name: "Apex Gorilla", emoji: "🦍" },
+  { name: "Thunder Lion", emoji: "🦁" }, { name: "Frost Bear", emoji: "🐻‍❄️" }, { name: "Magma Dragon", emoji: "🐉" },
+  { name: "Abyssal Shark", emoji: "🦈" }, { name: "Quantum Fox", emoji: "🦊" }, { name: "Obsidian Owl", emoji: "🦉" },
+  { name: "Titan Rhino", emoji: "🦏" }, { name: "Plasma Cobra", emoji: "🐍" }, { name: "Solar Phoenix", emoji: "🔥" },
+  { name: "Astral Unicorn", emoji: "🦄" }, { name: "Galactic Whale", emoji: "🐋" }, { name: "Omega T-Rex", emoji: "🦖" },
+  { name: "Celestial Kraken", emoji: "🐙" }, { name: "Infinity Wyvern", emoji: "🐲" }
+];
+
+const RARITY_CONFIG = [
+  { key: "Common", weight: 20, multFactor: 1.0, badge: "background:#1e293b;color:#cbd5e1;border:1px solid #475569;" },
+  { key: "Rare", weight: 15, multFactor: 1.6, badge: "background:#0c4a6e;color:#7dd3fc;border:1px solid #38bdf8;" },
+  { key: "Epic", weight: 12, multFactor: 2.5, badge: "background:#3b0764;color:#d8b4fe;border:1px solid #a855f7;" },
+  { key: "Legendary", weight: 10, multFactor: 4.2, badge: "background:#451a03;color:#fde047;border:1px solid #f5c542;" },
+  { key: "Mythic", weight: 7, multFactor: 7.5, badge: "background:#4c0519;color:#fda4af;border:1px solid #fb7185;" },
+  { key: "Secret", weight: 2, multFactor: 15.0, badge: "background:linear-gradient(90deg,#f5c542,#38bdf8);color:#05070a;border:1px solid #ffffff;" }
+];
+
+const EGGS_CATALOG = Array.from({ length: 100 }, (_, i) => {
+  const tier = i + 1;
+  const style = EGG_SHELL_STYLES[i % EGG_SHELL_STYLES.length];
+  const price = Math.round(500 * Math.pow(1.418, i));
+  const baseMult = 1.2 * Math.pow(1.0672, i);
+  const tasksRequired = Math.min(1 + Math.floor(i / 12), 10);
+  const prefixes = ["Gotham", "Wayne", "Krypton", "Obsidian", "Valkyrie", "Hyperion", "Aether", "Chronos", "Infinity", "Omega"];
+  return {
+    id: `egg_${tier}`,
+    tier,
+    name: `${prefixes[Math.floor(i / 10)]} Egg Mk.${tier}`,
+    emoji: style.emoji,
+    color: style.color,
+    pattern: style.pattern,
+    price,
+    baseMult,
+    tasksRequired
+  };
+});
+
+const VEHICLE_TEMPLATES = [
+  ["BMW M3 Competition", "🚙"], ["BMW M4 CSL", "🚗"], ["BMW S1000RR Superbike", "🏍️"], ["Ducati Panigale V4 R", "🏍️"],
+  ["Kawasaki Ninja H2R", "🏍️"], ["Porsche 911 GT3 RS", "🏎️"], ["Audi R8 V10 Performance", "🚘"], ["Mercedes-AMG GT Black", "🚙"],
+  ["Nissan GT-R Nismo", "🚗"], ["McLaren 765LT Spider", "🏎️"], ["Ferrari F8 Tributo", "🏎️"], ["Ferrari 812 Superfast", "🏎️"],
+  ["Ferrari SF90 Stradale", "🏎️"], ["Ferrari LaFerrari Aperta", "🏎️"], ["Ferrari Daytona SP3", "🏎️"], ["Lamborghini Huracán STO", "🏎️"],
+  ["Lamborghini Aventador SVJ", "🏎️"], ["Lamborghini Revuelto V12", "🏎️"], ["Lamborghini Veneno Roadster", "🏎️"], ["Lamborghini Sián FKP 37", "🏎️"],
+  ["Aston Martin Valkyrie", "🏎️"], ["Pagani Huayra R", "🏎️"], ["Pagani Zonda Cinque", "🏎️"], ["Koenigsegg Jesko Absolut", "🚀"],
+  ["Koenigsegg Gemera", "🏎️"], ["Bugatti Chiron Super Sport", "🏎️"], ["Bugatti Bolide Track", "🚀"], ["Bugatti La Voiture Noire", "🖤"],
+  ["Rimac Nevera Hyper-EV", "⚡"], ["Rolls-Royce Boat Tail", "🛥️"], ["Maybach Exelero", "🚘"], ["Tumbler Batmobile Mk.I", "🦇"],
+  ["Batpod Interceptor Bike", "🏍️"], ["Wayne Stealth Jet-Car", "✈️"], ["Cyber-Valkyrie Hyperbike", "🏍️"], ["Chronos GT-X", "🏎️"],
+  ["Aether F1 Prototype", "🏁"], ["Nebula Speedster", "☄️"], ["Titan Armored SUV", "🚙"], ["Solaris Concept One", "☀️"],
+  ["Vortex Track Beast", "🌪️"], ["Phantom V16 Coupe", "👻"], ["Dragonfire Roadster", "🐉"], ["Quantum Lev-Car", "🛸"],
+  ["Apex Endurance LMP1", "🏁"], ["Omega Gold Lamborghini", "👑"], ["Infinity Diamond Ferrari", "💎"], ["Celestial BMW Vision", "🌌"],
+  ["Zero-Gravity Hyperbike", "🌠"], ["Wayne Batwing Hybrid", "🦇"]
+];
+const VEHICLES_CATALOG = VEHICLE_TEMPLATES.map((v, i) => ({
+  id: `veh_${i + 1}`,
+  name: v[0],
+  emoji: v[1],
+  price: Math.round(2500 * Math.pow(1.95, i)),
+  mult: +(1.08 + i * 0.28 + Math.pow(1.13, i) * 0.1).toFixed(2),
+  topSpeed: `${310 + i * 5} km/h`
+}));
+
+const COMP_PREFIX = ["Wayne", "Aether", "Vortex", "Chronos", "Apex", "Nexus", "Helios", "Quantum", "Obsidian", "Titan"];
+const COMP_SUFFIX = ["Robotics", "Aerospace", "Dynamics", "Biotech", "Semiconductors", "Capital", "Energy", "Media", "Defense", "AI"];
+const COMP_EMOJIS = ["🏢", "🏦", "🏭", "🛰️", "🧬", "⚡", "💻", "🌐", "🏗️", "🚀"];
+const COMPANIES_CATALOG = Array.from({ length: 100 }, (_, i) => {
+  const name = `${COMP_PREFIX[i % 10]} ${COMP_SUFFIX[Math.floor(i / 10)]} Corp`;
+  const scale = i < 25 ? "Startup" : i < 55 ? "National Enterprise" : i < 85 ? "Global Conglomerate" : "Trillion-Dollar Megacorp";
+  return {
+    id: `comp_${i + 1}`,
+    name,
+    emoji: COMP_EMOJIS[i % COMP_EMOJIS.length],
+    scale,
+    revenue: `$${formatNum(10e6 * Math.pow(1.22, i))}/yr`,
+    price: Math.round(4000 * Math.pow(1.38, i)),
+    mult: +(1.05 + i * 0.18 + Math.pow(1.07, i) * 0.08).toFixed(2),
+    baseStockPrice: +(25 + i * 12.5).toFixed(2)
+  };
+});
+
+const MOVIE_ADJ = ["Dark", "Neon", "Silent", "Crimson", "Infinite", "Last", "Shadow", "Golden", "Cyber", "Eternal"];
+const MOVIE_NOUN = ["Knightfall", "Horizon", "Protocol", "Empire", "Vengeance", "Odyssey", "Striker", "Syndicate", "Legacy", "Eclipse"];
+const MOVIE_EMOJIS = ["🎬", "🎥", "🎞️", "🍿", "🎭", "📽️", "🦸", "🗡️", "🌌", "🏆"];
+const MOVIES_CATALOG = Array.from({ length: 100 }, (_, i) => ({
+  id: `mov_${i + 1}`,
+  name: `${MOVIE_ADJ[i % 10]} ${MOVIE_NOUN[Math.floor(i / 10)]}`,
+  emoji: MOVIE_EMOJIS[i % MOVIE_EMOJIS.length],
+  boxOffice: `$${formatNum(50e6 * Math.pow(1.045, i))}`,
+  rating: `${(7.2 + (i % 27) * 0.1).toFixed(1)}/10 IMDb`,
+  price: Math.round(1500 * Math.pow(1.39, i)),
+  mult: +(1.04 + i * 0.15 + Math.pow(1.068, i) * 0.06).toFixed(2)
+}));
+
+const FB_FIRST = ["Liam", "Cristiano", "Lionel", "Kylian", "Erling", "Jude", "Vinicius", "Kevin", "Lamine", "Cole"];
+const FB_LAST = ["Vance", "Ronaldo", "Messi", "Mbappé", "Haaland", "Bellingham", "Junior", "De Bruyne", "Yamal", "Palmer"];
+const FB_POS = ["ST", "LW", "RW", "CAM", "CM", "CDM", "CB", "GK"];
+const FOOTBALLERS_CATALOG = Array.from({ length: 100 }, (_, i) => ({
+  id: `fb_${i + 1}`,
+  name: i < 10 ? `${FB_FIRST[i]} ${FB_LAST[i]} (Prime)` : `${FB_FIRST[i % 10]} ${FB_LAST[Math.floor(i / 10)]} #${i + 1}`,
+  emoji: i % 3 === 0 ? "⚽" : i % 3 === 1 ? "👟" : "🥇",
+  position: FB_POS[i % FB_POS.length],
+  ovr: Math.min(82 + Math.floor(i / 6), 99),
+  price: Math.round(2000 * Math.pow(1.385, i)),
+  expMult: +(1.10 + i * 0.25 + Math.pow(1.072, i) * 0.1).toFixed(2)
+}));
+
+const CELEB_ROLES = [
+  { role: "Global Pop Singer", emoji: "🎤" },
+  { role: "Lead Street Dancer", emoji: "💃" },
+  { role: "Mega YouTuber", emoji: "📹" },
+  { role: "Olympic Champion", emoji: "🏅" },
+  { role: "Hollywood Icon", emoji: "🌟" }
+];
+const CELEB_NAMES_A = ["Kai", "Aria", "Zayn", "Nova", "Drake", "Luna", "Maverick", "Selena", "Jett", "Sora", "Dante", "Cleo", "Axel"];
+const CELEB_NAMES_B = ["Sterling", "Vega", "Blaze", "Knight", "Storm", "Cross", "Ryder", "Monroe", "Frost", "Phoenix"];
+const CELEBRITIES_CATALOG = Array.from({ length: 130 }, (_, i) => {
+  const r = CELEB_ROLES[i % CELEB_ROLES.length];
+  const cps = i === 129 ? 1000000 : Math.max(2, Math.round(2 * Math.pow(1.1072, i)));
+  const price = Math.round(1200 * Math.pow(1.29, i));
+  return {
+    id: `celeb_${i + 1}`,
+    name: `${CELEB_NAMES_A[i % 13]} ${CELEB_NAMES_B[Math.floor(i / 13)]}`,
+    role: r.role,
+    emoji: r.emoji,
+    cps,
+    price
+  };
+});
+
+const PLACE_TYPES = [
+  { type: "Football Stadium", emoji: "🏟️" },
+  { type: "Grand Monument", emoji: "🗽" },
+  { type: "Botanical Sky Park", emoji: "🌳" },
+  { type: "Elite Academy", emoji: "🏫" },
+  { type: "Cyber Citadel", emoji: "🏯" }
+];
+const PLACE_NAMES = ["Gotham", "Victoria", "Kowloon", "Olympus", "Avalon", "Wayne", "Titan", "Zenith", "Elysium", "Sovereign"];
+const LANDMARKS_CATALOG = Array.from({ length: 100 }, (_, i) => {
+  const pt = PLACE_TYPES[i % PLACE_TYPES.length];
+  return {
+    id: `place_${i + 1}`,
+    name: `${PLACE_NAMES[i % 10]} ${pt.type} #${Math.floor(i / 10) + 1}`,
+    type: pt.type,
+    emoji: pt.emoji,
+    price: Math.round(3500 * Math.pow(1.38, i)),
+    mult: +(1.06 + i * 0.16 + Math.pow(1.068, i) * 0.07).toFixed(2)
+  };
+});
+
+const ITEMS_CATALOG = [
+  { id: "item_1", name: "Wagyu Steak Meal", emoji: "🥩", price: 300, cpm: 30 },
+  { id: "item_2", name: "Pro Match Football", emoji: "⚽", price: 650, cpm: 75 },
+  { id: "item_3", name: "Tactical Smart Board", emoji: "📋", price: 1200, cpm: 150 },
+  { id: "item_4", name: "Ergonomic Bat-Chair", emoji: "💺", price: 2400, cpm: 320 },
+  { id: "item_5", name: "Vault Security Door", emoji: "🚪", price: 4500, cpm: 650 },
+  { id: "item_6", name: "PlayStation 3 Collector", emoji: "🕹️", price: 8000, cpm: 1200 },
+  { id: "item_7", name: "PlayStation 4 Pro", emoji: "🎮", price: 15000, cpm: 2500 },
+  { id: "item_8", name: "PlayStation 5 Edge", emoji: "👾", price: 35000, cpm: 6000 },
+  { id: "item_9", name: "Wayne Titanium Phone", emoji: "📱", price: 85000, cpm: 15000 },
+  { id: "item_10", name: "PlayStation 6 Prototype", emoji: "🚀", price: 250000, cpm: 50000 }
+];
+
+const RANKS = [
+  { rank: "F", title: "INITIATE", minLvl: 0 },
+  { rank: "E", title: "ROOKIE VIGILANTE", minLvl: 20 },
+  { rank: "D", title: "STREET OPERATIVE", minLvl: 50 },
+  { rank: "C", title: "SHADOW KNIGHT", minLvl: 100 },
+  { rank: "B", title: "GOTHAM GUARDIAN", minLvl: 180 },
+  { rank: "A", title: "APEX TACTICIAN", minLvl: 300 },
+  { rank: "S", title: "S-CLASS MONARCH", minLvl: 500 },
+  { rank: "SS", title: "DARK SOVEREIGN", minLvl: 850 },
+  { rank: "SSS", title: "TRANSCENDENT", minLvl: 1400 },
+  { rank: "Z", title: "OMEGA GODSLAYER", minLvl: 2500 },
+  { rank: "∞", title: "INFINITE EMPEROR", minLvl: 5000 }
+];
+
+const DEFAULT_REWARDS = [
+  "20 minutes of watching YouTube",
+  "20 minutes of scrolling reels on Instagram",
+  "A random food from home",
+  "1 match of playing FC Mobile",
+  "2 matches of Brawl Stars",
+  "A random obby for Roblox",
+  "1 match of Fortnite",
+  "3 matches of Street Fighter",
+  "10 minutes of a random game in my game station"
+];
+
+const DEFAULT_WARMUPS = [
+  "10 Explosive Push-Ups",
+  "20 Diamond Push-Ups",
+  "5 Minutes Shadow Boxing (High Tempo)",
+  "1 Minute Core Plank Hold",
+  "25 Air Squats + 10 Jump Squats",
+  "30 Seconds Mountain Climbers",
+  "15 Burpees Non-Stop",
+  "2 Minutes Jump Rope / High Knees"
+];
+
+const MOTIVATION_QUOTES = [
+  { quote: "Why do we fall, Master Liam? So that we can learn to pick ourselves up.", author: "ALFRED PENNYWORTH" },
+  { quote: "Pain is temporary. Discipline is permanent. You didn't come this far to only come this far.", author: "BAT-COMPUTER PROTOCOL" },
+  { quote: "Heartbreak and doubt are just fuel for the empire you are building. Channel every ounce into your work.", author: "JARVIS" },
+  { quote: "It's not who you are underneath, it's what you do that defines you.", author: "BATMAN" },
+  { quote: "While others scroll and waste their youth, Master Liam upgrades his mind, physique, and empire.", author: "ALFRED" },
+  { quote: "One more rep. One more past paper. One more upload. Greatness is built in the dark.", author: "WAYNE ARCHIVE" }
+];
+
+const DAILY_SONGS = [
+  { title: "Starboy", artist: "The Weeknd ft. Daft Punk", vibe: "Midnight Gotham Drive & Unstoppable Confidence" },
+  { title: "Lose Yourself", artist: "Eminem", vibe: "Pure Pre-Exam & Workout Adrenaline" },
+  { title: "Blinding Lights", artist: "The Weeknd", vibe: "Neon Skyline Energy" },
+  { title: "Hall of Fame", artist: "The Script ft. will.i.am", vibe: "Champion Mindset & Relentless Grind" },
+  { title: "Can't Hold Us", artist: "Macklemore & Ryan Lewis", vibe: "High-Tempo Momentum" },
+  { title: "Numb / Encore", artist: "Jay-Z & Linkin Park", vibe: "Tactical Focus Mode" },
+  { title: "Believer", artist: "Imagine Dragons", vibe: "Turning Pain Into Power" }
+];
+
+const DAILY_PRAYERS = [
+  "Lord, grant Master Liam clarity of mind for his studies, strength of body for his training, peace over past heartbreaks, and wisdom to lead with integrity. Amen.",
+  "Heavenly Father, bless the work of my hands today. Guard my focus against distraction, heal what was broken, and guide my steps toward greatness. Amen.",
+  "God, give me the discipline to do what is right even when it is hard, gratitude for every blessing, and courage to conquer every challenge ahead. Amen."
+];
+
+const DAILY_FACTS = [
+  { cat: "PHYSICS", text: "Quantum entanglement allows two particles to remain instantaneously connected across light-years—Einstein called it 'spooky action at a distance'." },
+  { cat: "ASTROPHYSICS", text: "A single teaspoon of a neutron star weighs approximately 6 billion tons—roughly the weight of Mount Everest." },
+  { cat: "NEUROSCIENCE", text: "Every time you overcome resistance and complete a hard habit, your brain physically thickens its anterior midcingulate cortex—the willpower hub." },
+  { cat: "WORLD TECH", text: "Modern extreme ultraviolet (EUV) lithography machines etch transistor circuits smaller than a human virus using droplets of molten tin hit by lasers." }
+];
+
+// --- STATE & STORAGE ---
+const STORAGE_KEY = "alfred_bat_system_liam_v2";
+function getTodayStr() { return new Date().toISOString().slice(0, 10); }
+
+let state = {
+  credits: 250,
+  totalExp: 0,
+  totalDonated: 0,
+  lastResetDate: getTodayStr(),
+  freeBoxClaimed: false,
+  prayedToday: false,
+  dailyIndexes: { music: 0, prayer: 0, fact: 0 },
+  pinnedYtIdea: null,
+
+  stats: {
+    discipline: { name: "Discipline", icon: "🛡️", level: 1, exp: 0, color: "#f5c542" },
+    physique: { name: "Physique", icon: "💪", level: 1, exp: 0, color: "#10b981" },
+    academic: { name: "Academic", icon: "🎓", level: 1, exp: 0, color: "#818cf8" },
+    handsome: { name: "Handsome", icon: "✨", level: 1, exp: 0, color: "#f472b6" },
+    youtube: { name: "YouTube", icon: "🎬", level: 1, exp: 0, color: "#fb7185" }
+  },
+
+  habits: [
+    { id: "h1", text: "Morning Cold Water Face Wash & Posture Check", day: "Daily", done: false },
+    { id: "h2", text: "Review Daily Goals in Alfred System", day: "Daily", done: false },
+    { id: "h3", text: "Football Footwork & Sprint Drills", day: "Sat", done: false }
+  ],
+  events: [
+    { id: "e1", title: "Inter-School Football Tournament", date: "2026-12-18" },
+    { id: "e2", title: "HKDSE Physics & Math Mock Exam", date: "2026-12-22" }
+  ],
+  todos: [
+    { id: "t1", text: "Complete 1 Physics Past Paper Section", deadline: "20:30", done: false },
+    { id: "t2", text: "Revise English Essay Vocabulary", deadline: "21:30", done: false }
+  ],
+  workBox: [
+    { id: "w1", text: "45 Mins Strength & Core Workout", cat: "workout", deadline: "18:30", done: false },
+    { id: "w2", text: "Evening Cleanser + Moisturizer Skincare Routine", cat: "skincare", deadline: "22:00", done: false },
+    { id: "w3", text: "Edit & Upload YouTube Short / Video", cat: "youtube", deadline: "21:00", done: false }
+  ],
+  dailyQuests: [],
+  examHistory: [],
+
+  rewards: DEFAULT_REWARDS.map((text, idx) => ({ id: `rw_${idx}`, text, enabled: true })),
+  warmups: [...DEFAULT_WARMUPS],
+
+  incubatingEggs: [],
+  pets: [{ uid: "pet_starter", name: "Bat-Hound Ace", emoji: "🦇", rarity: "Common", mult: 1.20, eggTier: 1 }],
+  equippedPetUid: "pet_starter",
+
+  owned: { vehicles: [], companies: [], movies: [], footballers: [], celebrities: [], landmarks: [], items: [] },
+  equipped: { vehicles: [], companies: [], movies: [], footballers: [], celebrities: [], landmarks: [], items: [] },
+  portfolio: {},
+
+  chats: {
+    jarvis: [
+      { sender: "ai", text: "Welcome back to the Bat-Computer, Master Liam. All systems are online. Whether we're grinding HKDSE, growing your YouTube channel, or moving past old chapters with Anessa and Kyla—I've got your back, brother." }
+    ],
+    kyla: [
+      { sender: "ai", text: "Hey Liam 💕 I was just thinking about you! How's your day going so far? Stay focused and crush your goals today—I'm always cheering for you ✨" }
+    ]
+  }
+};
+
+function mergeImportedState(parsed) {
+  if (!parsed || typeof parsed !== "object") return;
+  if (typeof parsed.credits === "number" && !isNaN(parsed.credits)) state.credits = parsed.credits;
+  if (typeof parsed.totalExp === "number" && !isNaN(parsed.totalExp)) state.totalExp = parsed.totalExp;
+  if (typeof parsed.totalDonated === "number") state.totalDonated = parsed.totalDonated;
+  if (parsed.lastResetDate) state.lastResetDate = parsed.lastResetDate;
+  if (typeof parsed.freeBoxClaimed === "boolean") state.freeBoxClaimed = parsed.freeBoxClaimed;
+  if (typeof parsed.prayedToday === "boolean") state.prayedToday = parsed.prayedToday;
+  if (parsed.dailyIndexes) state.dailyIndexes = { ...state.dailyIndexes, ...parsed.dailyIndexes };
+  if (parsed.pinnedYtIdea !== undefined) state.pinnedYtIdea = parsed.pinnedYtIdea;
+
+  if (parsed.stats) {
+    Object.keys(state.stats).forEach(k => {
+      if (parsed.stats[k]) {
+        state.stats[k].level = Math.max(1, Number(parsed.stats[k].level) || 1);
+        state.stats[k].exp = Math.max(0, Number(parsed.stats[k].exp) || 0);
+      }
+    });
+  }
+  if (Array.isArray(parsed.habits)) state.habits = parsed.habits;
+  if (Array.isArray(parsed.events)) state.events = parsed.events;
+  if (Array.isArray(parsed.todos)) state.todos = parsed.todos;
+  if (Array.isArray(parsed.workBox)) state.workBox = parsed.workBox;
+  if (Array.isArray(parsed.dailyQuests)) state.dailyQuests = parsed.dailyQuests;
+  if (Array.isArray(parsed.examHistory)) state.examHistory = parsed.examHistory;
+  if (Array.isArray(parsed.rewards)) state.rewards = parsed.rewards;
+  if (Array.isArray(parsed.warmups)) state.warmups = parsed.warmups;
+  if (Array.isArray(parsed.incubatingEggs)) state.incubatingEggs = parsed.incubatingEggs;
+  if (Array.isArray(parsed.pets) && parsed.pets.length > 0) state.pets = parsed.pets;
+  if (parsed.equippedPetUid) state.equippedPetUid = parsed.equippedPetUid;
+  if (parsed.owned) Object.keys(state.owned).forEach(k => { if (Array.isArray(parsed.owned[k])) state.owned[k] = parsed.owned[k]; });
+  if (parsed.equipped) Object.keys(state.equipped).forEach(k => { if (Array.isArray(parsed.equipped[k])) state.equipped[k] = parsed.equipped[k]; });
+  if (parsed.portfolio && typeof parsed.portfolio === "object") state.portfolio = parsed.portfolio;
+  if (parsed.chats) state.chats = { ...state.chats, ...parsed.chats };
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) mergeImportedState(JSON.parse(raw));
+  } catch (e) {}
+  checkDailyResets();
+}
+
+function checkDailyResets() {
+  const today = getTodayStr();
+  if (!state.dailyQuests || state.dailyQuests.length === 0) generateDailyQuests();
+  if (state.lastResetDate !== today) {
+    state.lastResetDate = today;
+    state.freeBoxClaimed = false;
+    state.prayedToday = false;
+    state.dailyIndexes.music = (state.dailyIndexes.music + 1) % DAILY_SONGS.length;
+    state.dailyIndexes.prayer = (state.dailyIndexes.prayer + 1) % DAILY_PRAYERS.length;
+    state.dailyIndexes.fact = (state.dailyIndexes.fact + 1) % DAILY_FACTS.length;
+    state.habits.forEach(h => h.done = false);
+    state.todos.forEach(t => t.done = false);
+    state.workBox.forEach(w => w.done = false);
+    generateDailyQuests();
+    grantPillarExp("discipline", 40, false);
+    saveState();
+  }
+}
+
+// --- SAVE & LOAD CODE VAULT ---
+function generateSaveCodeString() {
+  const payload = {
+    v: 2,
+    credits: Math.floor(state.credits),
+    totalExp: Math.floor(state.totalExp),
+    totalDonated: Math.floor(state.totalDonated),
+    stats: state.stats,
+    pets: state.pets,
+    equippedPetUid: state.equippedPetUid,
+    incubatingEggs: state.incubatingEggs,
+    owned: state.owned,
+    equipped: state.equipped,
+    portfolio: state.portfolio,
+    habits: state.habits,
+    events: state.events,
+    todos: state.todos,
+    workBox: state.workBox,
+    examHistory: state.examHistory,
+    rewards: state.rewards,
+    warmups: state.warmups,
+    pinnedYtIdea: state.pinnedYtIdea
+  };
+  const json = JSON.stringify(payload);
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  return `ALFRED-SAVE://${b64}`;
+}
+
+function openSaveVaultModal() {
+  const totalLvl = Object.values(state.stats).reduce((a, s) => a + s.level, 0);
+  const cEl = document.getElementById("vault-snap-credits");
+  const eEl = document.getElementById("vault-snap-exp");
+  const lEl = document.getElementById("vault-snap-levels");
+  const expBox = document.getElementById("save-code-export");
+  if (cEl) cEl.textContent = formatNum(state.credits);
+  if (eEl) eEl.textContent = formatNum(state.totalExp);
+  if (lEl) lEl.textContent = totalLvl;
+  if (expBox) expBox.value = generateSaveCodeString();
+  const modal = document.getElementById("modal-save-vault");
+  if (modal) modal.classList.remove("hidden");
+}
+
+function copySaveCode() {
+  const box = document.getElementById("save-code-export");
+  if (!box) return;
+  box.value = generateSaveCodeString();
+  box.select();
+  box.setSelectionRange(0, 999999);
+  try {
+    document.execCommand("copy");
+    showToast("Save Code copied to clipboard!", "📋");
+  } catch (e) {
+    showToast("Select & copy the save code in the box.", "📋");
+  }
+}
+
+function forceManualSave() {
+  saveState();
+  const box = document.getElementById("save-code-export");
+  if (box) box.value = generateSaveCodeString();
+  showToast("Progress saved to Bat-Computer Vault!", "💾");
+}
+
+function importSaveCode() {
+  const inp = document.getElementById("save-code-import");
+  if (!inp || !inp.value.trim()) {
+    showToast("Paste a Save Code first!", "⚠️");
+    return;
+  }
+  const raw = inp.value.trim();
+  try {
+    let parsed = null;
+    if (raw.startsWith("ALFRED-SAVE://")) {
+      const b64 = raw.replace("ALFRED-SAVE://", "").trim();
+      const json = decodeURIComponent(escape(atob(b64)));
+      parsed = JSON.parse(json);
+    } else if (raw.startsWith("{")) {
+      parsed = JSON.parse(raw);
+    } else {
+      // Legacy fallback: extract credits & exp numbers if pasted from v1
+      const cMatch = raw.match(/credits["'\s:=]+(\d+(\.\d+)?)/i);
+      const eMatch = raw.match(/exp["'\s:=]+(\d+(\.\d+)?)/i);
+      if (cMatch || eMatch) {
+        parsed = {};
+        if (cMatch) parsed.credits = parseFloat(cMatch[1]);
+        if (eMatch) parsed.totalExp = parseFloat(eMatch[1]);
+      }
+    }
+    if (!parsed) throw new Error("Invalid code");
+    mergeImportedState(parsed);
+    saveState();
+    rebuildCityWalkers();
+    updateAllUI();
+    renderTasksTab();
+    renderShop();
+    renderInventory();
+    renderStockTerminal();
+    closeModal("modal-save-vault");
+    showToast("Progress restored successfully, Master Liam!", "✅");
+  } catch (e) {
+    showToast("Invalid Save Code format. Check and try again.", "❌");
+  }
+}
+
+let resetArmed = false;
+function handleSystemReset() {
+  const btn = document.getElementById("btn-reset-confirm");
+  if (!resetArmed) {
+    resetArmed = true;
+    if (btn) btn.textContent = "⚠️ CONFIRM WIPE";
+    showToast("Click Reset again within 5s to wipe progress.", "⚠️");
+    setTimeout(() => { resetArmed = false; if (btn) btn.textContent = "🗑️ RESET"; }, 5000);
+    return;
+  }
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  location.reload();
+}
+
+// --- MULTIPLIERS & PASSIVE RATES ---
+function getActiveMultipliers() {
+  let creditMult = 1.0;
+  let expMult = 1.0;
+
+  const pet = state.pets.find(p => p.uid === state.equippedPetUid) || state.pets[0];
+  if (pet) {
+    creditMult += (pet.mult - 1);
+    expMult += (pet.mult - 1);
+  }
+  state.equipped.vehicles.forEach(id => {
+    const v = VEHICLES_CATALOG.find(x => x.id === id);
+    if (v) { creditMult += (v.mult - 1); expMult += (v.mult - 1); }
+  });
+  state.equipped.companies.forEach(id => {
+    const c = COMPANIES_CATALOG.find(x => x.id === id);
+    if (c) { creditMult += (c.mult - 1); expMult += (c.mult - 1); }
+  });
+  state.equipped.movies.forEach(id => {
+    const m = MOVIES_CATALOG.find(x => x.id === id);
+    if (m) { creditMult += (m.mult - 1); expMult += (m.mult - 1); }
+  });
+  state.equipped.landmarks.forEach(id => {
+    const l = LANDMARKS_CATALOG.find(x => x.id === id);
+    if (l) { creditMult += (l.mult - 1); expMult += (l.mult - 1); }
+  });
+  state.equipped.footballers.forEach(id => {
+    const f = FOOTBALLERS_CATALOG.find(x => x.id === id);
+    if (f) { expMult += (f.expMult - 1); }
+  });
+
+  return { creditMult: +creditMult.toFixed(2), expMult: +expMult.toFixed(2) };
+}
+
+function getPassiveRates() {
+  let cps = 0;
+  let cpm = 0;
+  state.equipped.celebrities.forEach(id => {
+    const c = CELEBRITIES_CATALOG.find(x => x.id === id);
+    if (c) cps += c.cps;
+  });
+  state.equipped.items.forEach(id => {
+    const it = ITEMS_CATALOG.find(x => x.id === id);
+    if (it) cpm += it.cpm;
+  });
+  return { cps, cpm };
+}
+
+// --- LEVELING & REWARD WHEEL (x1 TO x10 LEVEL DRAW) ---
+function grantPillarExp(pillarKey, baseExp, openRewardModal = false, taskLabel = "Task Completed", baseCredits = 0) {
+  const { creditMult, expMult } = getActiveMultipliers();
+  const stat = state.stats[pillarKey] || state.stats.discipline;
+
+  const gainedExp = Math.round(baseExp * expMult);
+  state.totalExp += gainedExp;
+  stat.exp += gainedExp;
+
+  const expNeeded = stat.level * 100;
+  let drawnLevelJump = 1;
+  if (stat.exp >= expNeeded) {
+    stat.exp = stat.exp % expNeeded;
+    drawnLevelJump = Math.floor(Math.random() * 10) + 1; // x1 to x10 random draw!
+    stat.level += drawnLevelJump;
+  }
+
+  let earnedCredits = 0;
+  if (baseCredits > 0) {
+    earnedCredits = Math.round(baseCredits * creditMult);
+    state.credits += earnedCredits;
+  }
+
+  // Advance incubating eggs
+  advanceEggIncubation(1);
+
+  if (openRewardModal) {
+    const prize = pickRandomRewardText();
+    const tEl = document.getElementById("modal-reward-title");
+    const cEl = document.getElementById("modal-reward-credits");
+    const lEl = document.getElementById("modal-reward-leveldraw");
+    const pEl = document.getElementById("modal-reward-prize");
+    if (tEl) tEl.textContent = taskLabel.toUpperCase();
+    if (cEl) cEl.textContent = `+${formatNum(earnedCredits)} Credits`;
+    if (lEl) lEl.textContent = `+${drawnLevelJump} ${stat.name} LVL`;
+    if (pEl) pEl.textContent = prize;
+    const modal = document.getElementById("modal-reward");
+    if (modal) modal.classList.remove("hidden");
+  }
+
+  saveState();
+  updateAllUI();
+}
+
+function pickRandomRewardText() {
+  const active = state.rewards.filter(r => r.enabled);
+  const pool = active.length > 0 ? active : state.rewards;
+  return pool[Math.floor(Math.random() * pool.length)].text;
+}
+
+function rerollModalReward() {
+  const pEl = document.getElementById("modal-reward-prize");
+  if (pEl) pEl.textContent = pickRandomRewardText();
+}
+
+function spinRandomReward(showInModal = false) {
+  const prize = pickRandomRewardText();
+  if (showInModal) {
+    const tEl = document.getElementById("modal-reward-title");
+    const cEl = document.getElementById("modal-reward-credits");
+    const lEl = document.getElementById("modal-reward-leveldraw");
+    const pEl = document.getElementById("modal-reward-prize");
+    if (tEl) tEl.textContent = "REWARD ROULETTE SPIN";
+    if (cEl) cEl.textContent = "+0 Credits";
+    if (lEl) lEl.textContent = "BONUS DRAW";
+    if (pEl) pEl.textContent = prize;
+    const modal = document.getElementById("modal-reward");
+    if (modal) modal.classList.remove("hidden");
+  }
+  return prize;
+}
+
+// --- NAVIGATION & MODALS ---
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+  const target = document.getElementById(`tab-${tabId}`);
+  if (target) target.classList.remove("hidden");
+
+  document.querySelectorAll("#main-nav .nav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tabId);
+  });
+
+  if (tabId === "gotham") drawGothamCity();
+  if (tabId === "finance") { renderStockTerminal(); renderDonations(); }
+  if (tabId === "arcade") { initStreetFighter(); initTTT(); }
+}
+
+document.querySelectorAll("#main-nav .nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("hidden");
+}
+
+function showToast(msg, icon = "🦇") {
+  const box = document.getElementById("hud-toast");
+  const mEl = document.getElementById("toast-msg");
+  const iEl = document.getElementById("toast-icon");
+  if (!box || !mEl || !iEl) return;
+  mEl.textContent = msg;
+  iEl.textContent = icon;
+  box.classList.remove("hidden");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => box.classList.add("hidden"), 3400);
+}
+
+// --- HUD RENDERING & CLOCK ---
+function updateClock() {
+  const now = new Date();
+  const cEl = document.getElementById("hdr-clock");
+  const dEl = document.getElementById("hdr-date");
+  if (cEl) cEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  if (dEl) dEl.textContent = now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+}
+
+function updateAllUI() {
+  const { creditMult, expMult } = getActiveMultipliers();
+  const { cps, cpm } = getPassiveRates();
+
+  const credEl = document.getElementById("hdr-credits");
+  const cpsEl = document.getElementById("hdr-cps");
+  const cpmEl = document.getElementById("hdr-cpm");
+  const cmEl = document.getElementById("hud-credit-mult");
+  const emEl = document.getElementById("hud-exp-mult");
+
+  if (credEl) credEl.textContent = formatNum(state.credits);
+  if (cpsEl) cpsEl.textContent = formatNum(cps);
+  if (cpmEl) cpmEl.textContent = formatNum(cpm);
+  if (cmEl) cmEl.textContent = `x${formatNum(creditMult)}`;
+  if (emEl) emEl.textContent = `x${formatNum(expMult)}`;
+
+  // Overall 11-Tier Rank
+  const totalLevels = Object.values(state.stats).reduce((sum, s) => sum + s.level, 0);
+  let curIdx = 0;
+  for (let i = 0; i < RANKS.length; i++) {
+    if (totalLevels >= RANKS[i].minLvl) curIdx = i;
+  }
+  const curRank = RANKS[curIdx];
+  const nextRank = RANKS[curIdx + 1];
+
+  const rBadge = document.getElementById("hdr-rank-badge");
+  const rTitle = document.getElementById("hud-rank-title");
+  const rTot = document.getElementById("hud-total-levels");
+  const rNext = document.getElementById("hud-next-rank");
+  const rRem = document.getElementById("hud-rank-remaining");
+  const rBar = document.getElementById("hud-rank-bar");
+  const rNodes = document.getElementById("rank-nodes-bar");
+
+  if (rBadge) rBadge.textContent = `RANK ${curRank.rank}`;
+  if (rTitle) rTitle.textContent = `RANK ${curRank.rank} — ${curRank.title}`;
+  if (rTot) rTot.textContent = `Total Levels: ${totalLevels}`;
+
+  if (nextRank) {
+    const span = nextRank.minLvl - curRank.minLvl;
+    const prog = Math.min(100, Math.max(4, Math.round(((totalLevels - curRank.minLvl) / span) * 100)));
+    if (rNext) rNext.textContent = `RANK ${nextRank.rank}`;
+    if (rRem) rRem.textContent = Math.max(0, nextRank.minLvl - totalLevels);
+    if (rBar) rBar.style.width = `${prog}%`;
+  } else {
+    if (rNext) rNext.textContent = "MAX RANK";
+    if (rRem) rRem.textContent = "0";
+    if (rBar) rBar.style.width = "100%";
+  }
+
+  if (rNodes) {
+    rNodes.innerHTML = RANKS.map((rk, idx) => {
+      const cls = idx === curIdx ? "rank-node current" : idx < curIdx ? "rank-node unlocked" : "rank-node";
+      return `<div class="${cls}">${rk.rank}</div>`;
+    }).join("");
+  }
+
+  // Equipped Pet Display
+  const pet = state.pets.find(p => p.uid === state.equippedPetUid) || state.pets[0];
+  if (pet) {
+    const pAv = document.getElementById("pet-hero-avatar");
+    const pNm = document.getElementById("pet-hero-name");
+    const pBn = document.getElementById("pet-hero-bonus");
+    const pRb = document.getElementById("pet-rarity-badge");
+    if (pAv) pAv.textContent = pet.emoji;
+    if (pNm) pNm.textContent = pet.name;
+    if (pBn) pBn.textContent = `Boost: x${formatNum(pet.mult)} Credits & EXP (Egg Mk.${pet.eggTier})`;
+    if (pRb) {
+      const rc = RARITY_CONFIG.find(r => r.key === pet.rarity) || RARITY_CONFIG[0];
+      pRb.textContent = pet.rarity.toUpperCase();
+      pRb.setAttribute("style", rc.badge);
+    }
+  }
+
+  // 5 Stat Columns
+  const statsGrid = document.getElementById("stats-columns-grid");
+  if (statsGrid) {
+    statsGrid.innerHTML = Object.entries(state.stats).map(([key, st]) => {
+      const req = st.level * 100;
+      const pct = Math.min(100, Math.round((st.exp / req) * 100));
+      return `
+        <div class="sub-card flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center">
+              <span style="font-size:20px;">${st.icon}</span>
+              <span class="font-hud" style="font-size:13px;font-weight:900;color:${st.color};">LVL ${st.level}</span>
+            </div>
+            <div class="font-hud c-white" style="font-size:13px;font-weight:800;margin-top:4px;">${st.name}</div>
+            <div class="font-mono c-muted" style="font-size:10px;margin:4px 0;">EXP: ${st.exp} / ${req}</div>
+          </div>
+          <div class="progress-track" style="height:7px;">
+            <div class="progress-fill" style="width:${pct}%;background:${st.color};"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Daily Widgets
+  const song = DAILY_SONGS[state.dailyIndexes.music % DAILY_SONGS.length];
+  const prayer = DAILY_PRAYERS[state.dailyIndexes.prayer % DAILY_PRAYERS.length];
+  const fact = DAILY_FACTS[state.dailyIndexes.fact % DAILY_FACTS.length];
+
+  const sTitle = document.getElementById("daily-song-title");
+  const sArt = document.getElementById("daily-song-artist");
+  const sVibe = document.getElementById("daily-song-vibe");
+  if (sTitle) sTitle.textContent = song.title;
+  if (sArt) sArt.textContent = song.artist;
+  if (sVibe) sVibe.textContent = `"${song.vibe}"`;
+
+  const pTxt = document.getElementById("daily-prayer-text");
+  const pBtn = document.getElementById("btn-pray");
+  if (pTxt) pTxt.textContent = `"${prayer}"`;
+  if (pBtn) pBtn.textContent = state.prayedToday ? "✅ PRAYED TODAY" : "✨ AMEN (+DISCIPLINE)";
+
+  const fCat = document.getElementById("daily-fact-cat");
+  const fTxt = document.getElementById("daily-fact-text");
+  if (fCat) fCat.textContent = fact.cat;
+  if (fTxt) fTxt.textContent = fact.text;
+
+  // Free Box status
+  const fbStat = document.getElementById("free-box-status");
+  const fbBtn = document.getElementById("btn-free-box");
+  if (fbStat) fbStat.textContent = state.freeBoxClaimed ? "CLAIMED TODAY" : "READY TO CLAIM";
+  if (fbBtn) fbBtn.textContent = state.freeBoxClaimed ? "✅ RESETS TOMORROW" : "CLAIM FREE BOX";
+
+  // Pinned YT Idea
+  const ytTitle = document.getElementById("pinned-yt-title");
+  const ytHook = document.getElementById("pinned-yt-hook");
+  if (state.pinnedYtIdea) {
+    if (ytTitle) ytTitle.textContent = state.pinnedYtIdea.title;
+    if (ytHook) ytHook.textContent = state.pinnedYtIdea.hook;
+  }
+
+  // Equipped Fleet Showcase
+  const equippedBadges = [];
+  if (pet) equippedBadges.push(`${pet.emoji} ${pet.name} (x${formatNum(pet.mult)})`);
+  state.equipped.vehicles.forEach(id => { const v = VEHICLES_CATALOG.find(x => x.id === id); if (v) equippedBadges.push(`${v.emoji} ${v.name}`); });
+  state.equipped.companies.forEach(id => { const c = COMPANIES_CATALOG.find(x => x.id === id); if (c) equippedBadges.push(`${c.emoji} ${c.name}`); });
+  state.equipped.movies.forEach(id => { const m = MOVIES_CATALOG.find(x => x.id === id); if (m) equippedBadges.push(`${m.emoji} ${m.name}`); });
+  state.equipped.footballers.forEach(id => { const f = FOOTBALLERS_CATALOG.find(x => x.id === id); if (f) equippedBadges.push(`${f.emoji} ${f.name}`); });
+  state.equipped.celebrities.forEach(id => { const c = CELEBRITIES_CATALOG.find(x => x.id === id); if (c) equippedBadges.push(`${c.emoji} ${c.name} (+${formatNum(c.cps)}/s)`); });
+  state.equipped.landmarks.forEach(id => { const l = LANDMARKS_CATALOG.find(x => x.id === id); if (l) equippedBadges.push(`${l.emoji} ${l.name}`); });
+  state.equipped.items.forEach(id => { const it = ITEMS_CATALOG.find(x => x.id === id); if (it) equippedBadges.push(`${it.emoji} ${it.name}`); });
+
+  const eqCountEl = document.getElementById("hud-equipped-count");
+  const eqShowEl = document.getElementById("hud-equipped-showcase");
+  if (eqCountEl) eqCountEl.textContent = equippedBadges.length;
+  if (eqShowEl) {
+    eqShowEl.innerHTML = equippedBadges.slice(0, 24).map(b =>
+      `<span class="badge" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;padding:4px 9px;">${b}</span>`
+    ).join("") + (equippedBadges.length > 24 ? `<span class="badge c-gold">+${equippedBadges.length - 24} More Equipped</span>` : "");
+  }
+}
+
+// --- PET INTERACTION & VOICE MIC ---
+function petInteract() {
+  const av = document.getElementById("pet-hero-avatar");
+  const bubble = document.getElementById("pet-speech-bubble");
+  if (av) {
+    av.classList.remove("pet-idle");
+    av.classList.add("pet-jump");
+    setTimeout(() => { av.classList.remove("pet-jump"); av.classList.add("pet-idle"); }, 650);
+  }
+  const lines = [
+    "Master Liam! Let's conquer today's tasks and unlock the next Egg tier!",
+    "Energy levels spiking! Ready for workouts, HKDSE past papers, or YouTube!",
+    "Every disciplined action powers up our Empire multiplier, Master Liam!"
+  ];
+  if (bubble) bubble.textContent = `"${lines[Math.floor(Math.random() * lines.length)]}"`;
+}
+
+function speakPetReply(replyText) {
+  const bubble = document.getElementById("pet-speech-bubble");
+  if (bubble) bubble.textContent = `"${replyText}"`;
+  petInteract();
+  try {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(replyText);
+      utter.rate = 1.05;
+      utter.pitch = 1.1;
+      window.speechSynthesis.speak(utter);
+    }
+  } catch (e) {}
+}
+
+function generatePetReply(userMsg) {
+  const lower = userMsg.toLowerCase();
+  const pet = state.pets.find(p => p.uid === state.equippedPetUid) || state.pets[0];
+  if (lower.includes("tired") || lower.includes("quit") || lower.includes("sad")) {
+    return `Stay strong Master Liam! ${pet.name} is right beside you—hit the Energy Ignition drill and keep pushing!`;
+  }
+  if (lower.includes("youtube") || lower.includes("study") || lower.includes("exam")) {
+    return `You've got this Master Liam! Lock in for 25 minutes right now and I'll boost your Credits by x${formatNum(pet.mult)}!`;
+  }
+  return `Loud and clear, Master Liam! ${pet.name} is locked in with you—let's dominate today's missions!`;
+}
+
+function sendPetTextChat() {
+  const inp = document.getElementById("pet-text-input");
+  if (!inp || !inp.value.trim()) return;
+  const msg = inp.value.trim();
+  inp.value = "";
+  speakPetReply(generatePetReply(msg));
+}
+
+function startPetVoiceChat() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const lbl = document.getElementById("pet-mic-label");
+  if (!SpeechRec) {
+    showToast("Voice mic unavailable in this browser—use the text input below!", "🎙️");
+    const inp = document.getElementById("pet-text-input");
+    if (inp) inp.focus();
+    return;
+  }
+  try {
+    const rec = new SpeechRec();
+    rec.lang = "en-US";
+    if (lbl) lbl.textContent = "LISTENING...";
+    rec.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
+      if (lbl) lbl.textContent = "TALK TO PET (MIC)";
+      speakPetReply(generatePetReply(transcript));
+    };
+    rec.onerror = () => {
+      if (lbl) lbl.textContent = "TALK TO PET (MIC)";
+      showToast("Mic blocked in sandbox—type in the pet chat box below!", "🎙️");
+    };
+    rec.onend = () => { if (lbl) lbl.textContent = "TALK TO PET (MIC)"; };
+    rec.start();
+  } catch (e) {
+    if (lbl) lbl.textContent = "TALK TO PET (MIC)";
+    showToast("Type your message to your pet in the box below!", "🎙️");
+  }
+}
+
+// --- WARMUP, MOTIVATION, DAILY BOX, DAILY WIDGETS ---
+function openWarmupModal() {
+  pickRandomWarmup();
+  const m = document.getElementById("modal-warmup");
+  if (m) m.classList.remove("hidden");
+}
+function pickRandomWarmup() {
+  const el = document.getElementById("warmup-activity-text");
+  if (el) el.textContent = state.warmups[Math.floor(Math.random() * state.warmups.length)];
+}
+function addCustomWarmup() {
+  const inp = document.getElementById("custom-warmup-input");
+  if (!inp || !inp.value.trim()) return;
+  state.warmups.push(inp.value.trim());
+  const el = document.getElementById("warmup-activity-text");
+  if (el) el.textContent = inp.value.trim();
+  inp.value = "";
+  saveState();
+  showToast("Custom energy drill added!", "⚡");
+}
+function completeWarmup() {
+  closeModal("modal-warmup");
+  grantPillarExp("physique", 45, false, "Energy Drill", 55);
+  showToast("Energy Drill complete! +Physique EXP & Credits!", "🔥");
+}
+
+let motIdx = 0;
+function openMotivationModal() {
+  nextMotivationQuote();
+  const m = document.getElementById("modal-motivation");
+  if (m) m.classList.remove("hidden");
+}
+function nextMotivationQuote() {
+  const q = MOTIVATION_QUOTES[motIdx % MOTIVATION_QUOTES.length];
+  motIdx++;
+  const qEl = document.getElementById("motivation-quote-text");
+  const aEl = document.getElementById("motivation-quote-author");
+  if (qEl) qEl.textContent = `"${q.quote}"`;
+  if (aEl) aEl.textContent = `— ${q.author}`;
+}
+
+function claimDailyFreeBox() {
+  if (state.freeBoxClaimed) {
+    showToast("Daily Free Box already claimed! Resets tomorrow.", "🎁");
+    return;
+  }
+  state.freeBoxClaimed = true;
+  const roll = Math.random();
+  let msg = "";
+  if (roll < 0.25) {
+    const egg = EGGS_CATALOG[Math.floor(Math.random() * 8)];
+    state.incubatingEggs.push({ uid: `egg_${Date.now()}`, eggId: egg.id, progress: 0 });
+    msg = `Free Supply Drop: ${egg.emoji} ${egg.name} added to Incubator!`;
+  } else if (roll < 0.5) {
+    const v = VEHICLES_CATALOG[Math.floor(Math.random() * 6)];
+    if (!state.owned.vehicles.includes(v.id)) state.owned.vehicles.push(v.id);
+    if (!state.equipped.vehicles.includes(v.id)) state.equipped.vehicles.push(v.id);
+    msg = `Free Supply Drop: ${v.emoji} ${v.name} unlocked & equipped!`;
+  } else if (roll < 0.75) {
+    const m = MOVIES_CATALOG[Math.floor(Math.random() * 10)];
+    if (!state.owned.movies.includes(m.id)) state.owned.movies.push(m.id);
+    if (!state.equipped.movies.includes(m.id)) state.equipped.movies.push(m.id);
+    msg = `Free Supply Drop: ${m.emoji} ${m.name} added to Empire!`;
+  } else {
+    const prize = pickRandomRewardText();
+    msg = `Free Supply Drop Reward: ${prize}!`;
+  }
+  saveState();
+  updateAllUI();
+  renderInventory();
+  showToast(msg, "🎁");
+}
+
+function rerollDailyWidget(type) {
+  if (type === "music") state.dailyIndexes.music = (state.dailyIndexes.music + 1) % DAILY_SONGS.length;
+  if (type === "fact") state.dailyIndexes.fact = (state.dailyIndexes.fact + 1) % DAILY_FACTS.length;
+  saveState();
+  updateAllUI();
+}
+
+function prayComplete() {
+  if (state.prayedToday) {
+    showToast("Daily prayer already completed today.", "🙏");
+    return;
+  }
+  state.prayedToday = true;
+  grantPillarExp("discipline", 50, false, "Daily Prayer", 60);
+  showToast("Amen, Master Liam. +Discipline EXP & Credits!", "🙏");
+}
+
+// --- CALENDARS, DAILY 3 QUESTS, HKDSE GRADER & REWARDS ---
+function generateDailyQuests() {
+  const pool = [
+    { text: "Complete 20 Push-Ups & 1-Minute Plank", pillar: "physique", credits: 75 },
+    { text: "Finish 1 Past Paper or Study Block (30m)", pillar: "academic", credits: 85 },
+    { text: "Complete Full Skincare Routine", pillar: "handsome", credits: 65 },
+    { text: "Brainstorm or Script 1 YouTube Video", pillar: "youtube", credits: 80 },
+    { text: "Zero Distractions Focus Sprint (25m)", pillar: "discipline", credits: 70 },
+    { text: "100 Football Ball-Mastery Touches", pillar: "physique", credits: 75 }
+  ];
+  const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+  state.dailyQuests = shuffled.map((q, idx) => ({ id: `dq_${idx}`, ...q, done: false }));
+}
+
+function renderTasksTab() {
+  // 1. Daily Quests
+  const dqEl = document.getElementById("daily-quests-list");
+  if (dqEl) {
+    dqEl.innerHTML = state.dailyQuests.map(q => `
+      <div class="sub-card flex-col justify-between" style="border-color:${q.done ? "#10b981" : "rgba(245,197,66,0.35)"};">
+        <div>
+          <div class="flex justify-between items-center" style="margin-bottom:6px;">
+            <span class="badge" style="background:rgba(245,197,66,0.15);color:#fde047;">${q.pillar.toUpperCase()}</span>
+            <span class="font-mono c-gold" style="font-size:11px;">Base +${q.credits}</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;${q.done ? "text-decoration:line-through;color:#6b7280;" : "color:#f3f4f6;"}">${q.text}</div>
+        </div>
+        <button onclick="completeDailyQuest('${q.id}')" ${q.done ? "disabled" : ""} class="${q.done ? "btn-dark" : "btn-gold"} w-full" style="margin-top:10px;">
+          ${q.done ? "✅ COMPLETED" : "✔ COMPLETE QUEST"}
+        </button>
+      </div>
+    `).join("");
+  }
+
+  // 2. Habits
+  const filter = document.getElementById("habit-day-filter")?.value || "TODAY";
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const todayDay = days[new Date().getDay()];
+  const filteredHabits = state.habits.filter(h => {
+    if (filter === "ALL") return true;
+    if (filter === "TODAY") return h.day === "Daily" || h.day === todayDay;
+    return h.day === filter || h.day === "Daily";
+  });
+
+  const habEl = document.getElementById("habits-list");
+  if (habEl) {
+    habEl.innerHTML = filteredHabits.map(h => `
+      <div class="sub-card flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <input type="checkbox" ${h.done ? "checked" : ""} onchange="toggleHabit('${h.id}')" style="width:16px;height:16px;accent-color:#f5c542;" />
+          <div>
+            <div style="font-size:12px;font-weight:600;${h.done ? "text-decoration:line-through;color:#6b7280;" : ""}">${h.text}</div>
+            <span class="font-mono c-gold" style="font-size:10px;">Schedule: ${h.day}</span>
+          </div>
+        </div>
+        <button onclick="deleteHabit('${h.id}')" class="btn-dark" style="padding:3px 7px;font-size:10px;">✕</button>
+      </div>
+    `).join("") || `<div class="c-muted" style="font-size:12px;">No habits scheduled for this filter.</div>`;
+  }
+
+  // 3. Special Events
+  const evEl = document.getElementById("events-list");
+  if (evEl) {
+    evEl.innerHTML = state.events.map(ev => `
+      <div class="sub-card flex items-center justify-between gap-2">
+        <div>
+          <div class="c-white" style="font-size:12px;font-weight:700;">🏆 ${ev.title}</div>
+          <div class="font-mono c-cyan" style="font-size:10px;">Date: ${ev.date}</div>
+        </div>
+        <button onclick="deleteSpecialEvent('${ev.id}')" class="btn-dark" style="padding:3px 7px;font-size:10px;">✕</button>
+      </div>
+    `).join("") || `<div class="c-muted" style="font-size:12px;">No special events scheduled.</div>`;
+  }
+
+  // 4. Academic To-Dos
+  const tdEl = document.getElementById("todos-list");
+  if (tdEl) {
+    tdEl.innerHTML = state.todos.map(t => `
+      <div class="sub-card flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodo('${t.id}')" style="width:16px;height:16px;accent-color:#818cf8;" />
+          <div>
+            <div style="font-size:12px;font-weight:600;${t.done ? "text-decoration:line-through;color:#6b7280;" : ""}">${t.text}</div>
+            <span class="font-mono c-indigo" style="font-size:10px;">Deadline: ${t.deadline}</span>
+          </div>
+        </div>
+        <button onclick="deleteTodo('${t.id}')" class="btn-dark" style="padding:3px 7px;font-size:10px;">✕</button>
+      </div>
+    `).join("");
+  }
+
+  // 5. Work Box
+  const wkEl = document.getElementById("work-list");
+  if (wkEl) {
+    const catLabels = { workout: "💪 Workout", skincare: "✨ Skincare", youtube: "🎬 YouTube" };
+    wkEl.innerHTML = state.workBox.map(w => `
+      <div class="sub-card flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <input type="checkbox" ${w.done ? "checked" : ""} onchange="toggleWorkTask('${w.id}')" style="width:16px;height:16px;accent-color:#10b981;" />
+          <div>
+            <div style="font-size:12px;font-weight:600;${w.done ? "text-decoration:line-through;color:#6b7280;" : ""}">${w.text}</div>
+            <span class="font-mono c-emerald" style="font-size:10px;">${catLabels[w.cat] || w.cat} • Due ${w.deadline}</span>
+          </div>
+        </div>
+        <button onclick="deleteWorkTask('${w.id}')" class="btn-dark" style="padding:3px 7px;font-size:10px;">✕</button>
+      </div>
+    `).join("");
+  }
+
+  // 6. Exam History
+  const exEl = document.getElementById("exam-history-list");
+  if (exEl) {
+    exEl.innerHTML = state.examHistory.map(ex => `
+      <div class="sub-card flex justify-between items-center" style="padding:6px 10px;">
+        <span><strong>${ex.subject}</strong> (${ex.score}%)</span>
+        <span class="font-mono c-gold">HKDSE ${ex.grade} (+${formatNum(ex.credits)} Cr)</span>
+      </div>
+    `).join("") || `<div class="c-muted" style="font-size:11px;">No unit tests logged yet.</div>`;
+  }
+
+  // 7. Rewards Pool
+  const rwEl = document.getElementById("rewards-pool-list");
+  if (rwEl) {
+    rwEl.innerHTML = state.rewards.map(r => `
+      <button onclick="toggleRewardEnabled('${r.id}')" class="badge" style="padding:5px 10px;background:${r.enabled ? "rgba(56,189,248,0.18)" : "#111827"};color:${r.enabled ? "#e0f2fe" : "#6b7280"};border:1px solid ${r.enabled ? "#38bdf8" : "#374151"};text-transform:none;font-size:11px;">
+        ${r.enabled ? "✓" : "✕"} ${r.text}
+      </button>
+    `).join("");
+  }
+}
+
+function completeDailyQuest(id) {
+  const q = state.dailyQuests.find(x => x.id === id);
+  if (!q || q.done) return;
+  q.done = true;
+  grantPillarExp(q.pillar, 65, true, q.text, q.credits);
+  renderTasksTab();
+}
+
+function addHabit() {
+  const inp = document.getElementById("habit-input");
+  const day = document.getElementById("habit-day-select")?.value || "Daily";
+  if (!inp || !inp.value.trim()) return;
+  state.habits.push({ id: `h_${Date.now()}`, text: inp.value.trim(), day, done: false });
+  inp.value = "";
+  saveState();
+  renderTasksTab();
+}
+function toggleHabit(id) {
+  const h = state.habits.find(x => x.id === id);
+  if (!h) return;
+  h.done = !h.done;
+  if (h.done) grantPillarExp("discipline", 55, true, h.text, 60);
+  else saveState();
+  renderTasksTab();
+}
+function deleteHabit(id) { state.habits = state.habits.filter(x => x.id !== id); saveState(); renderTasksTab(); }
+
+function addSpecialEvent() {
+  const t = document.getElementById("event-title-input");
+  const d = document.getElementById("event-date-input");
+  if (!t || !t.value.trim()) return;
+  state.events.push({ id: `e_${Date.now()}`, title: t.value.trim(), date: d?.value || getTodayStr() });
+  t.value = "";
+  saveState();
+  renderTasksTab();
+}
+function deleteSpecialEvent(id) { state.events = state.events.filter(x => x.id !== id); saveState(); renderTasksTab(); }
+
+function addAcademicTodo() {
+  const inp = document.getElementById("todo-input");
+  const dl = document.getElementById("todo-deadline")?.value || "21:00";
+  if (!inp || !inp.value.trim()) return;
+  state.todos.push({ id: `t_${Date.now()}`, text: inp.value.trim(), deadline: dl, done: false });
+  inp.value = "";
+  saveState();
+  renderTasksTab();
+}
+function toggleTodo(id) {
+  const t = state.todos.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  if (t.done) grantPillarExp("academic", 65, true, t.text, 75);
+  else saveState();
+  renderTasksTab();
+}
+function deleteTodo(id) { state.todos = state.todos.filter(x => x.id !== id); saveState(); renderTasksTab(); }
+
+function addWorkTask() {
+  const inp = document.getElementById("work-input");
+  const cat = document.getElementById("work-cat-select")?.value || "workout";
+  const dl = document.getElementById("work-deadline")?.value || "20:00";
+  if (!inp || !inp.value.trim()) return;
+  state.workBox.push({ id: `w_${Date.now()}`, text: inp.value.trim(), cat, deadline: dl, done: false });
+  inp.value = "";
+  saveState();
+  renderTasksTab();
+}
+function toggleWorkTask(id) {
+  const w = state.workBox.find(x => x.id === id);
+  if (!w) return;
+  w.done = !w.done;
+  if (w.done) {
+    const pillarMap = { workout: "physique", skincare: "handsome", youtube: "youtube" };
+    grantPillarExp(pillarMap[w.cat] || "discipline", 65, true, w.text, 75);
+  } else saveState();
+  renderTasksTab();
+}
+function deleteWorkTask(id) { state.workBox = state.workBox.filter(x => x.id !== id); saveState(); renderTasksTab(); }
+
+function submitUnitTest() {
+  const subj = document.getElementById("exam-subject")?.value.trim() || "Unit Test";
+  const score = Math.min(100, Math.max(1, parseInt(document.getElementById("exam-score")?.value || "0", 10)));
+  if (!score) { showToast("Enter a valid score from 1 to 100%!", "⚠️"); return; }
+
+  let grade = "1", baseCr = 40, baseExp = 30;
+  if (score >= 88) { grade = "5**"; baseCr = 250; baseExp = 180; }
+  else if (score >= 81) { grade = "5*"; baseCr = 180; baseExp = 135; }
+  else if (score >= 75) { grade = "5"; baseCr = 140; baseExp = 105; }
+  else if (score >= 65) { grade = "4"; baseCr = 105; baseExp = 80; }
+  else if (score >= 50) { grade = "3"; baseCr = 80; baseExp = 60; }
+  else if (score >= 30) { grade = "2"; baseCr = 55; baseExp = 42; }
+
+  const { creditMult } = getActiveMultipliers();
+  const totalCr = Math.round(baseCr * creditMult);
+  state.examHistory.unshift({ subject: subj, score, grade, credits: totalCr });
+  grantPillarExp("academic", baseExp, true, `${subj} — HKDSE Level ${grade} (${score}%)`, baseCr);
+  renderTasksTab();
+}
+
+function addCustomReward() {
+  const inp = document.getElementById("custom-reward-input");
+  if (!inp || !inp.value.trim()) return;
+  state.rewards.push({ id: `rw_${Date.now()}`, text: inp.value.trim(), enabled: true });
+  inp.value = "";
+  saveState();
+  renderTasksTab();
+  showToast("Custom reward added to Roulette!", "🎁");
+}
+function toggleRewardEnabled(id) {
+  const r = state.rewards.find(x => x.id === id);
+  if (r) { r.enabled = !r.enabled; saveState(); renderTasksTab(); }
+}
+
+// --- EMPIRE SHOP & 100 EGGS GACHA ---
+let currentShopCat = "eggs";
+let shopPage = 1;
+const SHOP_PER_PAGE = 16;
+
+document.querySelectorAll("#shop-subtabs .shop-cat-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#shop-subtabs .shop-cat-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentShopCat = btn.dataset.scat;
+    shopPage = 1;
+    renderShop();
+  });
+});
+
+function getDailyVehicleRotationIds() {
+  // Deterministic 12-car daily showroom rotation based on date string
+  const seed = getTodayStr().split("-").reduce((a, b) => a + parseInt(b, 10), 0);
+  const picks = [];
+  for (let i = 0; i < 14; i++) {
+    picks.push(VEHICLES_CATALOG[(seed * 7 + i * 3) % VEHICLES_CATALOG.length].id);
+  }
+  return [...new Set(picks)];
+}
+
+function renderShop() {
+  const grid = document.getElementById("shop-grid");
+  const banner = document.getElementById("shop-banner");
+  const pag = document.getElementById("shop-pagination");
+  const search = (document.getElementById("shop-search")?.value || "").toLowerCase();
+  if (!grid || !banner || !pag) return;
+
+  let items = [];
+  if (currentShopCat === "eggs") {
+    banner.innerHTML = `<strong>🥚 100 EGGS BIO-GACHA:</strong> Each egg hatches 1 of 20 species: Common (20%), Rare (15%), Epic (12%), Legendary (10%), Mythic (7%), Secret (2% — up to x10,000+ multiplier!).`;
+    items = EGGS_CATALOG;
+  } else if (currentShopCat === "vehicles") {
+    const rotIds = getDailyVehicleRotationIds();
+    banner.innerHTML = `<strong>🏎️ DAILY SHOWROOM ROTATION (${rotIds.length}/50 Vehicles Available Today):</strong> Showroom refreshes every 24 hours! Equip unlimited vehicles for Credits & EXP multipliers.`;
+    items = VEHICLES_CATALOG.filter(v => rotIds.includes(v.id));
+  } else if (currentShopCat === "companies") {
+    banner.innerHTML = `<strong>🏢 100 GLOBAL CORPORATIONS:</strong> Acquire startups to Trillion-Dollar Megacorps for massive Credit & EXP multipliers.`;
+    items = COMPANIES_CATALOG;
+  } else if (currentShopCat === "movies") {
+    banner.innerHTML = `<strong>🎬 100 BLOCKBUSTER MOVIES:</strong> Own cinema classics & sci-fi epics to boost multipliers.`;
+    items = MOVIES_CATALOG;
+  } else if (currentShopCat === "footballers") {
+    banner.innerHTML = `<strong>⚽ 100 WORLD-CLASS FOOTBALLERS:</strong> Sign elite strikers, midfielders & legends to multiply your EXP gains!`;
+    items = FOOTBALLERS_CATALOG;
+  } else if (currentShopCat === "celebrities") {
+    banner.innerHTML = `<strong>🌟 130 GLOBAL CELEBRITIES:</strong> Singers, dancers, YouTubers & stars generate passive <strong>Credits/sec</strong> (up to 1,000,000/s) and walk the Gotham streets!`;
+    items = CELEBRITIES_CATALOG;
+  } else if (currentShopCat === "landmarks") {
+    banner.innerHTML = `<strong>🏟️ 100 ICONIC LANDMARKS & STADIUMS:</strong> Purchase monuments, stadiums & academies for empire multipliers.`;
+    items = LANDMARKS_CATALOG;
+  } else if (currentShopCat === "items") {
+    banner.innerHTML = `<strong>🎮 LIFESTYLE & TECH ITEMS:</strong> PS3, PS4, PS5, PS6, Phones, Chairs & Food generate passive <strong>Credits/min</strong>!`;
+    items = ITEMS_CATALOG;
+  } else if (currentShopCat === "rewards") {
+    banner.innerHTML = `<strong>🎟️ DIRECT REWARD VOUCHERS:</strong> Buy any real-life reward directly with Credits instead of waiting for a random spin!`;
+    items = state.rewards.map((r, idx) => ({ id: r.id, name: r.text, emoji: "🎟️", price: 120 + idx * 15, isReward: true }));
+  }
+
+  if (search) items = items.filter(x => x.name.toLowerCase().includes(search));
+
+  const totalPages = Math.max(1, Math.ceil(items.length / SHOP_PER_PAGE));
+  if (shopPage > totalPages) shopPage = totalPages;
+  const pageItems = items.slice((shopPage - 1) * SHOP_PER_PAGE, shopPage * SHOP_PER_PAGE);
+
+  grid.innerHTML = pageItems.map(it => {
+    const owned = currentShopCat !== "eggs" && currentShopCat !== "rewards" && state.owned[currentShopCat]?.includes(it.id);
+    let statLine = "";
+    if (currentShopCat === "eggs") statLine = `Hatch: ${it.tasksRequired} Tasks • Max ~x${formatNum(it.baseMult * 15)}`;
+    else if (currentShopCat === "footballers") statLine = `Pos: ${it.position} • OVR ${it.ovr} • x${formatNum(it.expMult)} EXP`;
+    else if (currentShopCat === "celebrities") statLine = `${it.role} • +${formatNum(it.cps)} Cr/sec`;
+    else if (currentShopCat === "items") statLine = `Passive: +${formatNum(it.cpm)} Cr/min`;
+    else if (currentShopCat === "companies") statLine = `${it.scale} (${it.revenue}) • x${formatNum(it.mult)} Mult`;
+    else if (currentShopCat === "movies") statLine = `${it.rating} • Box: ${it.boxOffice} • x${formatNum(it.mult)} Mult`;
+    else if (currentShopCat === "vehicles") statLine = `${it.topSpeed} • x${formatNum(it.mult)} Mult`;
+    else if (currentShopCat === "landmarks") statLine = `${it.type} • x${formatNum(it.mult)} Mult`;
+    else statLine = "Instant Real-Life Reward Voucher";
+
+    return `
+      <div class="sub-card flex-col justify-between" style="border-color:${owned ? "#10b981" : "#1e293b"};">
+        <div>
+          <div class="flex justify-between items-center">
+            <span style="font-size:32px;${it.color ? `text-shadow:0 0 12px ${it.color};` : ""}">${it.emoji}</span>
+            <span class="font-mono c-gold" style="font-size:12px;font-weight:900;">🪙 ${formatNum(it.price)}</span>
+          </div>
+          <div class="c-white" style="font-size:13px;font-weight:800;margin-top:6px;">${it.name}</div>
+          <div class="font-mono c-cyan" style="font-size:10px;margin-top:4px;">${statLine}</div>
+        </div>
+        <button onclick="buyShopItem('${currentShopCat}','${it.id}')" ${owned ? "disabled" : ""} class="${owned ? "btn-dark" : "btn-gold"} w-full" style="margin-top:10px;">
+          ${owned ? "✅ OWNED" : currentShopCat === "eggs" ? "🥚 BUY EGG" : currentShopCat === "rewards" ? "🎟️ REDEEM NOW" : "🛒 ACQUIRE"}
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  pag.innerHTML = totalPages > 1 ? `
+    <button onclick="shopPage=Math.max(1,shopPage-1);renderShop();" class="btn-dark">◀ PREV</button>
+    <span class="font-mono c-gold" style="font-size:12px;">Page ${shopPage} / ${totalPages}</span>
+    <button onclick="shopPage=Math.min(${totalPages},shopPage+1);renderShop();" class="btn-dark">NEXT ▶</button>
+  ` : "";
+}
+
+function buyShopItem(cat, id) {
+  if (cat === "eggs") {
+    const egg = EGGS_CATALOG.find(x => x.id === id);
+    if (!egg) return;
+    if (state.credits < egg.price) { showToast(`Need ${formatNum(egg.price)} Credits!`, "⚠️"); return; }
+    state.credits -= egg.price;
+    state.incubatingEggs.push({ uid: `egg_${Date.now()}_${Math.random()}`, eggId: egg.id, progress: 0 });
+    saveState(); updateAllUI(); renderInventory();
+    showToast(`${egg.name} placed in Bio-Incubator! Complete ${egg.tasksRequired} tasks to hatch.`, "🥚");
+    return;
+  }
+  if (cat === "rewards") {
+    const idx = state.rewards.findIndex(r => r.id === id);
+    const rw = state.rewards[idx];
+    const price = 120 + Math.max(0, idx) * 15;
+    if (!rw) return;
+    if (state.credits < price) { showToast(`Need ${formatNum(price)} Credits!`, "⚠️"); return; }
+    state.credits -= price;
+    saveState(); updateAllUI();
+    showToast(`Redeemed Reward: ${rw.text}!`, "🎟️");
+    return;
+  }
+
+  const catalogMap = {
+    vehicles: VEHICLES_CATALOG, companies: COMPANIES_CATALOG, movies: MOVIES_CATALOG,
+    footballers: FOOTBALLERS_CATALOG, celebrities: CELEBRITIES_CATALOG,
+    landmarks: LANDMARKS_CATALOG, items: ITEMS_CATALOG
+  };
+  const item = catalogMap[cat]?.find(x => x.id === id);
+  if (!item || state.owned[cat].includes(id)) return;
+  if (state.credits < item.price) { showToast(`Need ${formatNum(item.price)} Credits!`, "⚠️"); return; }
+
+  state.credits -= item.price;
+  state.owned[cat].push(id);
+  state.equipped[cat].push(id);
+  rebuildCityWalkers();
+  saveState(); updateAllUI(); renderShop(); renderInventory();
+  showToast(`Acquired & Equipped ${item.name}!`, item.emoji);
+}
+
+// --- EGG INCUBATION & UNLIMITED VAULT ---
+function advanceEggIncubation(tasksDone = 1) {
+  if (!state.incubatingEggs.length) return;
+  const remaining = [];
+  state.incubatingEggs.forEach(inc => {
+    const egg = EGGS_CATALOG.find(e => e.id === inc.eggId);
+    if (!egg) return;
+    inc.progress += tasksDone;
+    if (inc.progress >= egg.tasksRequired) {
+      hatchEggNow(egg);
+    } else {
+      remaining.push(inc);
+    }
+  });
+  state.incubatingEggs = remaining;
+}
+
+function hatchEggNow(egg) {
+  const totalWeight = RARITY_CONFIG.reduce((a, r) => a + r.weight, 0);
+  let roll = Math.random() * totalWeight;
+  let chosenRarity = RARITY_CONFIG[0];
+  for (const r of RARITY_CONFIG) {
+    if (roll < r.weight) { chosenRarity = r; break; }
+    roll -= r.weight;
+  }
+  const species = PET_SPECIES[Math.floor(Math.random() * PET_SPECIES.length)];
+  const mult = +(egg.baseMult * chosenRarity.multFactor).toFixed(2);
+  const newPet = {
+    uid: `pet_${Date.now()}_${Math.random()}`,
+    name: `${chosenRarity.key} ${species.name}`,
+    emoji: species.emoji,
+    rarity: chosenRarity.key,
+    mult,
+    eggTier: egg.tier
+  };
+  state.pets.push(newPet);
+  state.equippedPetUid = newPet.uid;
+  showToast(`HATCHED ${newPet.name} (x${formatNum(mult)} Mult)!`, newPet.emoji);
+}
+
+let currentInvCat = "pets";
+document.querySelectorAll("#inv-subtabs .inv-cat-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#inv-subtabs .inv-cat-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentInvCat = btn.dataset.icat;
+    renderInventory();
+  });
+});
+
+function renderInventory() {
+  const incGrid = document.getElementById("incubator-grid");
+  const incCount = document.getElementById("inv-egg-count");
+  if (incCount) incCount.textContent = state.incubatingEggs.length;
+  if (incGrid) {
+    incGrid.innerHTML = state.incubatingEggs.map(inc => {
+      const egg = EGGS_CATALOG.find(e => e.id === inc.eggId) || EGGS_CATALOG[0];
+      const pct = Math.min(100, Math.round((inc.progress / egg.tasksRequired) * 100));
+      return `
+        <div class="sub-card">
+          <div class="flex items-center gap-2">
+            <span style="font-size:28px;">${egg.emoji}</span>
+            <div>
+              <div class="c-white" style="font-size:12px;font-weight:800;">${egg.name}</div>
+              <div class="font-mono c-cyan" style="font-size:10px;">Tasks: ${inc.progress} / ${egg.tasksRequired}</div>
+            </div>
+          </div>
+          <div class="progress-track" style="height:6px;margin-top:8px;">
+            <div class="progress-fill" style="width:${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }).join("") || `<div class="c-muted" style="font-size:12px;">No eggs incubating. Buy eggs in the Empire Shop!</div>`;
+  }
+
+  const grid = document.getElementById("inventory-grid");
+  if (!grid) return;
+
+  if (currentInvCat === "pets") {
+    grid.innerHTML = state.pets.map(p => {
+      const isEq = p.uid === state.equippedPetUid;
+      return `
+        <div class="sub-card flex-col justify-between" style="border-color:${isEq ? "#f5c542" : "#1e293b"};">
+          <div>
+            <div class="flex justify-between items-center">
+              <span style="font-size:34px;">${p.emoji}</span>
+              <span class="badge" style="background:#1e293b;color:#fde047;">${p.rarity}</span>
+            </div>
+            <div class="c-white" style="font-size:13px;font-weight:800;margin-top:6px;">${p.name}</div>
+            <div class="font-mono c-gold" style="font-size:11px;">x${formatNum(p.mult)} Credits & EXP</div>
+          </div>
+          <button onclick="equipPet('${p.uid}')" class="${isEq ? "btn-gold" : "btn-dark"} w-full" style="margin-top:10px;">
+            ${isEq ? "★ EQUIPPED ON HUD" : "EQUIP COMPANION"}
+          </button>
+        </div>
+      `;
+    }).join("");
+    return;
+  }
+
+  const catalogMap = {
+    vehicles: VEHICLES_CATALOG, companies: COMPANIES_CATALOG, movies: MOVIES_CATALOG,
+    footballers: FOOTBALLERS_CATALOG, celebrities: CELEBRITIES_CATALOG,
+    landmarks: LANDMARKS_CATALOG, items: ITEMS_CATALOG
+  };
+  const ownedIds = state.owned[currentInvCat] || [];
+  const eqIds = state.equipped[currentInvCat] || [];
+
+  grid.innerHTML = ownedIds.map(id => {
+    const it = catalogMap[currentInvCat]?.find(x => x.id === id);
+    if (!it) return "";
+    const isEq = eqIds.includes(id);
+    return `
+      <div class="sub-card flex-col justify-between" style="border-color:${isEq ? "#38bdf8" : "#1e293b"};">
+        <div>
+          <span style="font-size:30px;">${it.emoji}</span>
+          <div class="c-white" style="font-size:13px;font-weight:800;margin-top:4px;">${it.name}</div>
+          <div class="font-mono c-cyan" style="font-size:10px;">${it.cps ? `+${formatNum(it.cps)}/s` : it.cpm ? `+${formatNum(it.cpm)}/m` : `x${formatNum(it.mult || it.expMult)} Mult`}</div>
+        </div>
+        <button onclick="toggleEquipAsset('${currentInvCat}','${id}')" class="${isEq ? "btn-cyan" : "btn-dark"} w-full" style="margin-top:8px;">
+          ${isEq ? "⚡ EQUIPPED" : "EQUIP"}
+        </button>
+      </div>
+    `;
+  }).join("") || `<div class="c-muted" style="font-size:12px;">No ${currentInvCat} acquired yet. Visit the Empire Shop!</div>`;
+}
+
+function equipPet(uid) {
+  state.equippedPetUid = uid;
+  saveState(); updateAllUI(); renderInventory();
+}
+function toggleEquipAsset(cat, id) {
+  const idx = state.equipped[cat].indexOf(id);
+  if (idx >= 0) state.equipped[cat].splice(idx, 1);
+  else state.equipped[cat].push(id);
+  rebuildCityWalkers();
+  saveState(); updateAllUI(); renderInventory();
+}
+function equipAllEmpireAssets() {
+  Object.keys(state.owned).forEach(cat => { state.equipped[cat] = [...state.owned[cat]]; });
+  rebuildCityWalkers();
+  saveState(); updateAllUI(); renderInventory();
+  showToast("All owned Empire assets equipped across unlimited slots!", "⚡");
+}
+
+// --- GOTHAM CITY CANVAS & ANIMAL FIGHT ARENA ---
+let cityTime = "night";
+let cityWeather = "clear";
+let cityWalkers = [];
+let rainDrops = Array.from({ length: 65 }, () => ({ x: Math.random() * 1000, y: Math.random() * 300, s: 4 + Math.random() * 5 }));
+
+function setCityTime(t) {
+  cityTime = t;
+  ["night", "morning", "afternoon"].forEach(k => {
+    const b = document.getElementById(`city-time-${k}`);
+    if (b) b.className = k === t ? "btn-gold" : "btn-dark";
+  });
+}
+function setCityWeather(w) {
+  cityWeather = w;
+  ["clear", "rain", "cyberfog"].forEach(k => {
+    const b = document.getElementById(`city-weather-${k}`);
+    if (b) b.className = k === w ? "btn-cyan" : "btn-dark";
+  });
+}
+
+function rebuildCityWalkers() {
+  const list = [
+    { name: "Citizen", emoji: "🚶", vip: false },
+    { name: "Gotham Officer", emoji: "👮", vip: false },
+    { name: "Courier", emoji: "🏃", vip: false }
+  ];
+  state.equipped.celebrities.forEach(id => {
+    const c = CELEBRITIES_CATALOG.find(x => x.id === id);
+    if (c) list.push({ name: `⭐ ${c.name}`, emoji: c.emoji, vip: true });
+  });
+  state.equipped.footballers.forEach(id => {
+    const f = FOOTBALLERS_CATALOG.find(x => x.id === id);
+    if (f) list.push({ name: `⚽ ${f.name}`, emoji: f.emoji, vip: true });
+  });
+  cityWalkers = list.slice(0, 22).map((w, i) => ({
+    ...w,
+    x: (i * 95) % 900,
+    speed: (0.45 + (i % 4) * 0.25) * (i % 2 === 0 ? 1 : -1)
+  }));
+}
+
+function drawGothamCity() {
+  const canvas = document.getElementById("gotham-canvas");
+  if (!canvas || canvas.offsetParent === null) return;
+  const w = canvas.width = canvas.clientWidth || 800;
+  const h = canvas.height = canvas.clientHeight || 290;
+  const ctx = canvas.getContext("2d");
+
+  // Sky Gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  if (cityTime === "night") {
+    grad.addColorStop(0, "#03050a"); grad.addColorStop(0.65, "#0d1628"); grad.addColorStop(1, "#111827");
+  } else if (cityTime === "morning") {
+    grad.addColorStop(0, "#1e1b4b"); grad.addColorStop(0.55, "#be185d"); grad.addColorStop(1, "#f59e0b");
+  } else {
+    grad.addColorStop(0, "#0284c7"); grad.addColorStop(0.7, "#38bdf8"); grad.addColorStop(1, "#bae6fd");
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Moon / Sun & Bat-Signal
+  if (cityTime === "night") {
+    ctx.fillStyle = "rgba(245, 197, 66, 0.14)";
+    ctx.beginPath(); ctx.arc(w * 0.78, h * 0.24, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fde047";
+    ctx.font = "22px sans-serif";
+    ctx.fillText("🦇", w * 0.78 - 12, h * 0.24 + 8);
+  } else {
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); ctx.arc(w * 0.8, h * 0.22, 24, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Skyline Buildings & Neon Signs
+  const bColors = cityTime === "night" ? ["#070b14", "#0b1120", "#0f172a"] : ["#1e293b", "#334155", "#475569"];
+  for (let i = 0; i < 14; i++) {
+    const bw = Math.ceil(w / 12);
+    const bh = 90 + ((i * 47) % 120);
+    const bx = i * (bw - 4);
+    const by = h - 42 - bh;
+    ctx.fillStyle = bColors[i % bColors.length];
+    ctx.fillRect(bx, by, bw, bh);
+
+    // Windows
+    ctx.fillStyle = cityTime === "night" ? (i % 2 === 0 ? "rgba(245,197,66,0.55)" : "rgba(56,189,248,0.5)") : "rgba(255,255,255,0.28)";
+    for (let wy = by + 12; wy < h - 55; wy += 18) {
+      for (let wx = bx + 8; wx < bx + bw - 10; wx += 14) {
+        if ((wx + wy + i) % 3 !== 0) ctx.fillRect(wx, wy, 6, 8);
+      }
+    }
+    // Neon Billboard
+    if (i % 3 === 1) {
+      ctx.fillStyle = i % 2 === 0 ? "#f5c542" : "#38bdf8";
+      ctx.fillRect(bx + 6, by + 20, bw - 12, 4);
+    }
+  }
+
+  // Street Pavement
+  ctx.fillStyle = "#090d14";
+  ctx.fillRect(0, h - 42, w, 42);
+  ctx.strokeStyle = "#f5c542";
+  ctx.setLineDash([16, 14]);
+  ctx.beginPath(); ctx.moveTo(0, h - 20); ctx.lineTo(w, h - 20); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Pedestrians + Equipped Celebrities & Footballers with Name Tags
+  ctx.font = "22px sans-serif";
+  cityWalkers.forEach(wk => {
+    wk.x += wk.speed;
+    if (wk.x > w + 30) wk.x = -30;
+    if (wk.x < -30) wk.x = w + 30;
+    ctx.fillText(wk.emoji, wk.x, h - 24);
+    if (wk.vip) {
+      ctx.font = "bold 10px monospace";
+      ctx.fillStyle = "#fde047";
+      ctx.fillText(wk.name, wk.x - 18, h - 48);
+      ctx.font = "22px sans-serif";
+    }
+  });
+
+  // Weather Overlays
+  if (cityWeather === "rain") {
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.55)";
+    ctx.lineWidth = 1.2;
+    rainDrops.forEach(r => {
+      r.y += r.s; r.x -= 1.2;
+      if (r.y > h) { r.y = 0; r.x = Math.random() * w; }
+      ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - 3, r.y + 10); ctx.stroke();
+    });
+  } else if (cityWeather === "cyberfog") {
+    ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+    ctx.fillRect(0, 0, w, h);
+  }
+}
+
+// Beast Arena
+const ARENA_ANIMALS = [
+  { name: "Cyber Tiger", emoji: "🐅" }, { name: "Titan Gorilla", emoji: "🦍" },
+  { name: "Crimson Lion", emoji: "🦁" }, { name: "Abyssal Shark", emoji: "🦈" },
+  { name: "Shadow Wolf", emoji: "🐺" }, { name: "Magma Dragon", emoji: "🐉" },
+  { name: "Thunder Bear", emoji: "🐻" }, { name: "Armored Rhino", emoji: "🦏" }
+];
+let arenaF1 = ARENA_ANIMALS[0];
+let arenaF2 = ARENA_ANIMALS[1];
+let arenaBusy = false;
+
+function randomizeArenaFighters() {
+  if (arenaBusy) return;
+  const i1 = Math.floor(Math.random() * ARENA_ANIMALS.length);
+  let i2 = Math.floor(Math.random() * ARENA_ANIMALS.length);
+  if (i2 === i1) i2 = (i1 + 1) % ARENA_ANIMALS.length;
+  arenaF1 = ARENA_ANIMALS[i1];
+  arenaF2 = ARENA_ANIMALS[i2];
+  const e1 = document.getElementById("arena-f1-emoji");
+  const e2 = document.getElementById("arena-f2-emoji");
+  if (e1) { e1.textContent = arenaF1.emoji; e1.className = ""; }
+  if (e2) { e2.textContent = arenaF2.emoji; e2.className = ""; }
+  const n1 = document.getElementById("arena-f1-name");
+  const n2 = document.getElementById("arena-f2-name");
+  if (n1) n1.textContent = arenaF1.name;
+  if (n2) n2.textContent = arenaF2.name;
+  const st = document.getElementById("arena-status-text");
+  if (st) st.textContent = "PICK YOUR CHAMPION & WAGER";
+}
+
+function updateArenaVenue() {
+  const val = document.getElementById("arena-venue-select")?.value || "city";
+  const stage = document.getElementById("arena-stage");
+  const badge = document.getElementById("arena-venue-badge");
+  const themes = {
+    city: { label: "🌃 NEON CITY ROOFTOP", bg: "linear-gradient(180deg,#0f172a,#1e1b4b,#05070a)" },
+    zoo: { label: "🦁 GOTHAM GRAND ZOO", bg: "linear-gradient(180deg,#064e3b,#14532d,#05070a)" },
+    sea: { label: "🌊 ABYSSAL DEEP SEA", bg: "linear-gradient(180deg,#0c4a6e,#1e3a8a,#020617)" },
+    temple: { label: "⛩️ ANCIENT DRAGON TEMPLE", bg: "linear-gradient(180deg,#450a0a,#78350f,#05070a)" }
+  };
+  const t = themes[val] || themes.city;
+  if (stage) stage.style.background = t.bg;
+  if (badge) badge.textContent = t.label;
+}
+
+function startAnimalFight(pickedSide) {
+  if (arenaBusy) return;
+  const wager = Math.max(10, parseInt(document.getElementById("arena-wager-input")?.value || "100", 10));
+  if (state.credits < wager) { showToast("Not enough Credits for that wager!", "⚠️"); return; }
+
+  arenaBusy = true;
+  const e1 = document.getElementById("arena-f1-emoji");
+  const e2 = document.getElementById("arena-f2-emoji");
+  const st = document.getElementById("arena-status-text");
+  if (e1) e1.className = "clash-l";
+  if (e2) e2.className = "clash-r";
+  if (st) st.textContent = "⚔️ BEASTS CLASHING...";
+
+  setTimeout(() => {
+    const winner = Math.random() < 0.5 ? 1 : 2;
+    const { creditMult } = getActiveMultipliers();
+    if (e1) e1.className = winner === 1 ? "win-bounce" : "lose-fall";
+    if (e2) e2.className = winner === 2 ? "win-bounce" : "lose-fall";
+
+    if (winner === pickedSide) {
+      const payout = Math.round(wager * creditMult);
+      state.credits += payout;
+      if (st) st.textContent = `🏆 VICTORY! +${formatNum(payout)} CREDITS!`;
+      showToast(`Prediction right! Won +${formatNum(payout)} Credits!`, "🏆");
+    } else {
+      const lossMult = 1 + (creditMult - 1) / 3;
+      const penalty = Math.min(state.credits, Math.round(wager * lossMult));
+      state.credits = Math.max(0, state.credits - penalty);
+      if (st) st.textContent = `💀 DEFEAT! -${formatNum(penalty)} CREDITS`;
+      showToast(`Prediction wrong! Lost -${formatNum(penalty)} Credits (1/3 Mult Penalty).`, "💀");
+    }
+    saveState(); updateAllUI();
+    arenaBusy = false;
+  }, 1600);
+}
+
+// --- WAYNE GLOBAL STOCK EXCHANGE (ALL 100 COMPANIES SCROLLABLE) ---
+let stockMarket = [];
+let selectedStockId = "comp_1";
+
+function initStockMarket() {
+  stockMarket = COMPANIES_CATALOG.map((c, idx) => {
+    const history = [];
+    let p = c.baseStockPrice;
+    for (let i = 0; i < 20; i++) {
+      const open = p;
+      const close = Math.max(2, +(open * (1 + (Math.random() - 0.49) * 0.08)).toFixed(2));
+      const high = +Math.max(open, close, open * 1.03).toFixed(2);
+      const low = +Math.min(open, close, open * 0.97).toFixed(2);
+      history.push({ open, close, high, low });
+      p = close;
+    }
+    return {
+      id: c.id,
+      ticker: `WYN${idx + 1}`,
+      name: c.name,
+      emoji: c.emoji,
+      scale: c.scale,
+      price: p,
+      prevPrice: history[history.length - 2].close,
+      history
+    };
+  });
+
+  const sel = document.getElementById("stock-selector");
+  if (sel) {
+    sel.innerHTML = stockMarket.map(s => `<option value="${s.id}">${s.ticker} — ${s.name}</option>`).join("");
+  }
+  renderStockTerminal();
+}
+
+function tickStockMarket() {
+  if (!stockMarket.length) return;
+  stockMarket.forEach(s => {
+    const open = s.price;
+    const changePct = (Math.random() - 0.485) * 0.075;
+    const close = Math.max(1.5, +(open * (1 + changePct)).toFixed(2));
+    const high = +Math.max(open, close, open * (1 + Math.random() * 0.025)).toFixed(2);
+    const low = +Math.min(open, close, open * (1 - Math.random() * 0.025)).toFixed(2);
+    s.prevPrice = open;
+    s.price = close;
+    s.history.push({ open, close, high, low });
+    if (s.history.length > 24) s.history.shift();
+  });
+  renderStockTerminal();
+}
+
+function selectStockChart(id) {
+  selectedStockId = id;
+  const sel = document.getElementById("stock-selector");
+  if (sel) sel.value = id;
+  renderStockTerminal();
+}
+
+function drawCandlestickChart(canvas, history, isMini = false) {
+  if (!canvas) return;
+  const w = canvas.width = canvas.clientWidth || (isMini ? 240 : 480);
+  const h = canvas.height = canvas.clientHeight || (isMini ? 65 : 210);
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+
+  const vals = history.flatMap(d => [d.high, d.low]);
+  const minV = Math.min(...vals) * 0.99;
+  const maxV = Math.max(...vals) * 1.01;
+  const span = Math.max(0.01, maxV - minV);
+  const toY = v => h - 6 - ((v - minV) / span) * (h - 12);
+  const stepX = w / history.length;
+
+  // Candlesticks
+  history.forEach((d, i) => {
+    const x = i * stepX + stepX * 0.5;
+    const up = d.close >= d.open;
+    ctx.strokeStyle = up ? "#10b981" : "#ef4444";
+    ctx.fillStyle = up ? "#10b981" : "#ef4444";
+    ctx.beginPath(); ctx.moveTo(x, toY(d.high)); ctx.lineTo(x, toY(d.low)); ctx.stroke();
+    const top = toY(Math.max(d.open, d.close));
+    const bot = toY(Math.min(d.open, d.close));
+    ctx.fillRect(x - stepX * 0.28, top, Math.max(3, stepX * 0.56), Math.max(2, bot - top));
+  });
+
+  // Trendline
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = isMini ? 1.3 : 2;
+  ctx.beginPath();
+  history.forEach((d, i) => {
+    const x = i * stepX + stepX * 0.5;
+    const y = toY(d.close);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function buyStockForId(id, customAmount) {
+  const s = stockMarket.find(x => x.id === id);
+  if (!s) return;
+  const amt = Math.max(10, parseFloat(customAmount || "0"));
+  if (isNaN(amt) || amt <= 0) { showToast("Enter a valid Credit amount!", "⚠️"); return; }
+  if (state.credits < amt) { showToast(`Need ${formatNum(amt)} Credits!`, "⚠️"); return; }
+
+  state.credits -= amt;
+  if (!state.portfolio[id]) state.portfolio[id] = { shares: 0, invested: 0 };
+  state.portfolio[id].shares += amt / s.price;
+  state.portfolio[id].invested += amt;
+  saveState(); updateAllUI(); renderStockTerminal();
+  showToast(`Invested ${formatNum(amt)} Credits in ${s.name}!`, "📈");
+}
+
+function sellStockForId(id, partialAmount = null) {
+  const s = stockMarket.find(x => x.id === id);
+  const pos = state.portfolio[id];
+  if (!s || !pos || pos.shares <= 0) { showToast("No shares held in this company.", "⚠️"); return; }
+
+  const totalVal = pos.shares * s.price;
+  if (partialAmount !== null && partialAmount > 0 && partialAmount < totalVal) {
+    const ratio = partialAmount / totalVal;
+    pos.shares *= (1 - ratio);
+    pos.invested *= (1 - ratio);
+    state.credits += partialAmount;
+    showToast(`Sold ${formatNum(partialAmount)} Credits of ${s.name}!`, "💵");
+  } else {
+    state.credits += totalVal;
+    delete state.portfolio[id];
+    showToast(`Sold entire ${s.name} position for ${formatNum(totalVal)} Credits!`, "💵");
+  }
+  saveState(); updateAllUI(); renderStockTerminal();
+}
+
+function buyStockShares() {
+  const amt = document.getElementById("stock-invest-amount")?.value;
+  buyStockForId(selectedStockId, amt);
+}
+function sellStockShares() {
+  sellStockForId(selectedStockId, null);
+}
+
+function renderStockTerminal() {
+  const s = stockMarket.find(x => x.id === selectedStockId) || stockMarket[0];
+  if (!s) return;
+
+  const pct = (((s.price - s.prevPrice) / s.prevPrice) * 100).toFixed(2);
+  const nmEl = document.getElementById("chart-stock-name");
+  const prEl = document.getElementById("chart-stock-price");
+  const chEl = document.getElementById("chart-stock-change");
+  if (nmEl) nmEl.textContent = `${s.ticker} • ${s.name}`;
+  if (prEl) prEl.textContent = `$${s.price.toFixed(2)}`;
+  if (chEl) {
+    chEl.textContent = `${pct >= 0 ? "+" : ""}${pct}%`;
+    chEl.className = `font-mono ${pct >= 0 ? "c-emerald" : "c-crimson"}`;
+  }
+
+  const pos = state.portfolio[s.id];
+  const hVal = document.getElementById("stock-holding-val");
+  const hPnl = document.getElementById("stock-holding-pnl");
+  if (pos && pos.shares > 0) {
+    const curVal = pos.shares * s.price;
+    const diff = curVal - pos.invested;
+    const pnlPct = ((diff / pos.invested) * 100).toFixed(2);
+    if (hVal) hVal.textContent = formatNum(curVal);
+    if (hPnl) {
+      hPnl.textContent = `${diff >= 0 ? "+" : ""}${formatNum(diff)} (${pnlPct}%)`;
+      hPnl.className = `font-mono ${diff >= 0 ? "c-emerald" : "c-crimson"}`;
+    }
+  } else {
+    if (hVal) hVal.textContent = "0";
+    if (hPnl) { hPnl.textContent = "+0 (0.00%)"; hPnl.className = "font-mono c-muted"; }
+  }
+
+  drawCandlestickChart(document.getElementById("stock-canvas"), s.history, false);
+
+  // Active Positions Strip
+  const posGrid = document.getElementById("portfolio-positions-grid");
+  if (posGrid) {
+    const entries = Object.entries(state.portfolio).filter(([, p]) => p && p.shares > 0);
+    posGrid.innerHTML = entries.map(([cid, p]) => {
+      const st = stockMarket.find(x => x.id === cid);
+      if (!st) return "";
+      const curVal = p.shares * st.price;
+      const pnlPct = (((curVal - p.invested) / p.invested) * 100).toFixed(2);
+      const up = curVal >= p.invested;
+      return `
+        <div class="sub-card" onclick="selectStockChart('${cid}')" style="cursor:pointer;border-color:${up ? "#10b981" : "#ef4444"};">
+          <div class="flex justify-between items-center">
+            <strong style="font-size:11px;">${st.emoji} ${st.ticker}</strong>
+            <span class="font-mono ${up ? "c-emerald" : "c-crimson"}" style="font-size:11px;font-weight:800;">${up ? "+" : ""}${pnlPct}%</span>
+          </div>
+          <div class="font-mono c-white" style="font-size:12px;margin-top:4px;">Value: ${formatNum(curVal)} Cr</div>
+        </div>
+      `;
+    }).join("") || `<div class="c-muted" style="font-size:11px;">No active positions yet. Buy shares in any of the 100 companies below!</div>`;
+  }
+
+  // All 100 Companies Scrollable Grid (Preserving user-typed input values across market ticks!)
+  const scrollGrid = document.getElementById("all-stocks-scroll-grid");
+  if (!scrollGrid) return;
+
+  const savedInputs = {};
+  scrollGrid.querySelectorAll("input[data-stock-inp]").forEach(inp => {
+    savedInputs[inp.dataset.stockInp] = inp.value;
+  });
+
+  const query = (document.getElementById("trading-search-input")?.value || "").toLowerCase();
+  const visibleStocks = query
+    ? stockMarket.filter(st => st.name.toLowerCase().includes(query) || st.ticker.toLowerCase().includes(query))
+    : stockMarket;
+
+  scrollGrid.innerHTML = visibleStocks.map(st => {
+    const chg = (((st.price - st.prevPrice) / st.prevPrice) * 100).toFixed(2);
+    const up = chg >= 0;
+    const p = state.portfolio[st.id];
+    let holdingHtml = `<div class="font-mono c-muted" style="font-size:10px;">Held: 0 Cr (0.00%)</div>`;
+    if (p && p.shares > 0) {
+      const curVal = p.shares * st.price;
+      const retPct = (((curVal - p.invested) / p.invested) * 100).toFixed(2);
+      const gain = curVal >= p.invested;
+      holdingHtml = `<div class="font-mono ${gain ? "c-emerald" : "c-crimson"}" style="font-size:10px;font-weight:800;">Held: ${formatNum(curVal)} Cr (${gain ? "+" : ""}${retPct}%)</div>`;
+    }
+    const prevVal = savedInputs[st.id] !== undefined ? savedInputs[st.id] : "500";
+    return `
+      <div class="sub-card flex-col justify-between" style="border-color:${p && p.shares > 0 ? "#38bdf8" : "#1e293b"};">
+        <div>
+          <div class="flex justify-between items-center">
+            <span class="font-hud c-white" style="font-size:12px;font-weight:800;">${st.emoji} ${st.name}</span>
+            <span class="font-mono c-gold" style="font-size:10px;">${st.ticker}</span>
+          </div>
+          <div class="flex justify-between items-center" style="margin:4px 0;">
+            <span class="font-mono c-white" style="font-size:13px;font-weight:900;">$${st.price.toFixed(2)}</span>
+            <span class="font-mono ${up ? "c-emerald" : "c-crimson"}" style="font-size:11px;font-weight:800;">${up ? "▲ +" : "▼ "}${chg}%</span>
+          </div>
+          <div style="width:100%;height:58px;margin:4px 0;">
+            <canvas id="mini-chart-${st.id}" style="width:100%;height:100%;display:block;"></canvas>
+          </div>
+          ${holdingHtml}
+        </div>
+        <div class="flex gap-1" style="margin-top:8px;">
+          <input data-stock-inp="${st.id}" id="inp-stock-${st.id}" type="number" min="10" value="${prevVal}" placeholder="Credits..." style="width:92px;padding:6px 8px;" />
+          <button onclick="buyStockForId('${st.id}', document.getElementById('inp-stock-${st.id}').value)" class="btn-emerald flex-1" style="padding:6px 8px;font-size:11px;">BUY</button>
+          <button onclick="sellStockForId('${st.id}', parseFloat(document.getElementById('inp-stock-${st.id}').value))" class="btn-crimson" style="padding:6px 8px;font-size:11px;">SELL</button>
+          <button onclick="sellStockForId('${st.id}', null)" class="btn-dark" style="padding:6px 7px;font-size:10px;">ALL</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // Render mini candlesticks
+  visibleStocks.forEach(st => {
+    drawCandlestickChart(document.getElementById(`mini-chart-${st.id}`), st.history, true);
+  });
+}
+
+function filterTradingCards() {
+  renderStockTerminal();
+}
+
+// --- PHILANTHROPY / DONATIONS ---
+const DONATION_CAUSES = [
+  { id: "don_1", title: "Gotham Homeless Shelter", emoji: "🍲", desc: "Provide warm meals and shelter beds for families in need.", reply: "The families at Gotham Shelter bow in gratitude, Master Liam. Your generosity saved lives tonight!" },
+  { id: "don_2", title: "Thomas Wayne Memorial Hospital", emoji: "🏥", desc: "Fund free pediatric surgeries and life-saving medical equipment.", reply: "Doctors and patients at Wayne Memorial thank you wholeheartedly, Master Liam!" },
+  { id: "don_3", title: "Youth Football & Sports Academy", emoji: "⚽", desc: "Sponsor boots, kits, and pitches for underprivileged young athletes.", reply: "The young footballers cheered your name across the pitch, Master Liam!" },
+  { id: "don_4", title: "Public STEM & Coding Schools", emoji: "🏫", desc: "Equip students with computers, textbooks, and scholarships.", reply: "Hundreds of students now have access to education thanks to your endowment, Master Liam!" },
+  { id: "don_5", title: "Clean Water & Solar Villages", emoji: "💧", desc: "Build solar-powered clean water wells for rural communities.", reply: "An entire village now has pure, clean water because of Master Liam's kindness!" },
+  { id: "don_6", title: "Young Creators Startup Grant", emoji: "🚀", desc: "Seed-fund aspiring entrepreneurs and independent creators.", reply: "Your micro-grant just launched a young founder's dream business, Master Liam!" }
+];
+
+function renderDonations() {
+  const grid = document.getElementById("donation-causes-grid");
+  if (!grid) return;
+  grid.innerHTML = DONATION_CAUSES.map(c => `
+    <div class="sub-card flex-col justify-between">
+      <div>
+        <div style="font-size:30px;margin-bottom:6px;">${c.emoji}</div>
+        <div class="c-white" style="font-size:13px;font-weight:800;">${c.title}</div>
+        <p class="c-muted" style="font-size:11px;margin-top:4px;">${c.desc}</p>
+      </div>
+      <button onclick="donateToCause('${c.id}')" class="btn-emerald w-full" style="margin-top:10px;">🤝 DONATE CREDITS</button>
+    </div>
+  `).join("");
+}
+
+function donateToCause(id) {
+  const c = DONATION_CAUSES.find(x => x.id === id);
+  const amt = Math.max(10, parseInt(document.getElementById("donation-amount")?.value || "250", 10));
+  if (!c) return;
+  if (state.credits < amt) { showToast(`Need ${formatNum(amt)} Credits to donate!`, "⚠️"); return; }
+
+  state.credits -= amt;
+  state.totalDonated += amt;
+  grantPillarExp("discipline", 45, false);
+
+  const box = document.getElementById("donation-gratitude-box");
+  const em = document.getElementById("donation-gratitude-emoji");
+  const txt = document.getElementById("donation-gratitude-text");
+  if (box) box.classList.remove("hidden");
+  if (em) em.textContent = c.emoji;
+  if (txt) txt.textContent = `"${c.reply}" (Donated ${formatNum(amt)} Credits • Total Donated: ${formatNum(state.totalDonated)})`;
+  showToast(`Donated ${formatNum(amt)} Credits to ${c.title}!`, "🤝");
+}
+
+// --- COMBAT ARCADE (WITH 1/3 MULTIPLIER LOSS PENALTY) ---
+document.querySelectorAll("#arcade-selector .game-tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#arcade-selector .game-tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".game-panel").forEach(p => p.classList.add("hidden"));
+    const target = document.getElementById(`game-panel-${btn.dataset.game}`);
+    if (target) target.classList.remove("hidden");
+    if (btn.dataset.game === "sf") initStreetFighter();
+    if (btn.dataset.game === "mech") initMechGame();
+    if (btn.dataset.game === "ttt") initTTT();
+    if (btn.dataset.game === "snake") initSnake();
+    if (btn.dataset.game === "pong") initPong();
+  });
+});
+
+function settleArcadeMatch(gameName, won, baseStake = 70) {
+  const { creditMult } = getActiveMultipliers();
+  if (won) {
+    const reward = Math.round(baseStake * creditMult);
+    state.credits += reward;
+    grantPillarExp("discipline", 35, false);
+    showToast(`${gameName} VICTORY! +${formatNum(reward)} Credits!`, "🏆");
+  } else {
+    const lossMult = 1 + (creditMult - 1) / 3;
+    const penalty = Math.min(state.credits, Math.round(baseStake * lossMult));
+    state.credits = Math.max(0, state.credits - penalty);
+    saveState(); updateAllUI();
+    showToast(`${gameName} DEFEAT! -${formatNum(penalty)} Credits (1/3 Mult Penalty).`, "💀");
+  }
+}
+
+// 1. Street Fighter
+let sfState = null;
+function initStreetFighter() {
+  sfState = {
+    active: true,
+    p: { x: 90, y: 185, vy: 0, hp: 100, action: "idle", timer: 0 },
+    bot: { x: 340, y: 185, hp: 100, action: "idle", timer: 0 },
+    keys: { left: false, right: false, jump: false },
+    blasts: []
+  };
+}
+function sfInput(dir, pressed) {
+  if (!sfState) initStreetFighter();
+  sfState.keys[dir] = pressed;
+  if (dir === "jump" && pressed && sfState.p.y >= 185) sfState.p.vy = -11;
+}
+function sfAttack(type) {
+  if (!sfState || !sfState.active) initStreetFighter();
+  sfState.p.action = type;
+  sfState.p.timer = 14;
+  if (type === "hadouken") {
+    sfState.blasts.push({ x: sfState.p.x + 30, y: sfState.p.y - 25, vx: 7, owner: "p" });
+  } else if (Math.abs(sfState.p.x - sfState.bot.x) < 75) {
+    sfState.bot.hp = Math.max(0, sfState.bot.hp - (type === "kick" ? 14 : 10));
+  }
+}
+function updateAndDrawSF() {
+  const canvas = document.getElementById("sf-canvas");
+  if (!canvas || canvas.offsetParent === null) return;
+  if (!sfState) initStreetFighter();
+  const w = canvas.width = canvas.clientWidth || 500;
+  const h = canvas.height = canvas.clientHeight || 260;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#1e293b"; ctx.fillRect(0, h - 45, w, 45);
+
+  if (sfState.active) {
+    if (sfState.keys.left) sfState.p.x = Math.max(30, sfState.p.x - 4);
+    if (sfState.keys.right) sfState.p.x = Math.min(w - 40, sfState.p.x + 4);
+    sfState.p.y += sfState.p.vy;
+    if (sfState.p.y < 185) sfState.p.vy += 0.65; else { sfState.p.y = 185; sfState.p.vy = 0; }
+    if (sfState.p.timer > 0) sfState.p.timer--; else sfState.p.action = "idle";
+
+    // Bot AI
+    const dist = sfState.bot.x - sfState.p.x;
+    if (Math.abs(dist) > 65) sfState.bot.x += dist > 0 ? -1.8 : 1.8;
+    else if (Math.random() < 0.03) {
+      sfState.bot.action = "punch";
+      sfState.p.hp = Math.max(0, sfState.p.hp - 7);
+    }
+
+    // Blasts
+    sfState.blasts.forEach(b => {
+      b.x += b.vx;
+      if (Math.abs(b.x - sfState.bot.x) < 30) { sfState.bot.hp = Math.max(0, sfState.bot.hp - 18); b.x = 9999; }
+    });
+    sfState.blasts = sfState.blasts.filter(b => b.x < w);
+
+    if (sfState.bot.hp <= 0) { sfState.active = false; settleArcadeMatch("Street Fighter", true, 90); }
+    else if (sfState.p.hp <= 0) { sfState.active = false; settleArcadeMatch("Street Fighter", false, 90); }
+  }
+
+  // Health Bars
+  ctx.fillStyle = "#334155"; ctx.fillRect(20, 16, 160, 14); ctx.fillRect(w - 180, 16, 160, 14);
+  ctx.fillStyle = "#f5c542"; ctx.fillRect(20, 16, 1.6 * sfState.p.hp, 14);
+  ctx.fillStyle = "#ef4444"; ctx.fillRect(w - 180, 16, 1.6 * sfState.bot.hp, 14);
+
+  // Fighters
+  ctx.font = "38px sans-serif";
+  ctx.fillText(sfState.p.action === "kick" ? "🦵" : sfState.p.action === "punch" ? "👊" : "🥋", sfState.p.x - 18, sfState.p.y + 25);
+  ctx.fillText("🥷", sfState.bot.x - 18, sfState.bot.y + 25);
+
+  ctx.fillStyle = "#38bdf8";
+  sfState.blasts.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, 10, 0, Math.PI * 2); ctx.fill(); });
+}
+
+// 2. Mech Brawl
+let mechState = null;
+function initMechGame() {
+  mechState = { active: true, px: 100, dir: 0, php: 100, shield: 0, bx: 340, bhp: 100, shots: [] };
+}
+function mechMove(d) { if (!mechState) initMechGame(); mechState.dir = d; }
+function mechBoost() { if (!mechState) initMechGame(); mechState.px = Math.min(360, Math.max(30, mechState.px + (mechState.dir || 1) * 45)); }
+function mechShield() { if (!mechState) initMechGame(); mechState.shield = 60; }
+function mechFire(kind) {
+  if (!mechState || !mechState.active) initMechGame();
+  mechState.shots.push({ x: mechState.px + 25, vx: kind === "laser" ? 9 : 6, dmg: kind === "laser" ? 12 : 20, color: kind === "laser" ? "#38bdf8" : "#f5c542" });
+}
+function updateAndDrawMech() {
+  const canvas = document.getElementById("mech-canvas");
+  if (!canvas || canvas.offsetParent === null) return;
+  if (!mechState) initMechGame();
+  const w = canvas.width = canvas.clientWidth || 500;
+  const h = canvas.height = canvas.clientHeight || 260;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#050912"; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#0f172a"; ctx.fillRect(0, h - 42, w, 42);
+
+  if (mechState.active) {
+    mechState.px = Math.min(w - 50, Math.max(30, mechState.px + mechState.dir * 3.8));
+    if (mechState.shield > 0) mechState.shield--;
+    if (Math.random() < 0.025 && mechState.shield === 0) mechState.php = Math.max(0, mechState.php - 8);
+    mechState.shots.forEach(s => {
+      s.x += s.vx;
+      if (Math.abs(s.x - mechState.bx) < 28) { mechState.bhp = Math.max(0, mechState.bhp - s.dmg); s.x = 9999; }
+    });
+    mechState.shots = mechState.shots.filter(s => s.x < w);
+    if (mechState.bhp <= 0) { mechState.active = false; settleArcadeMatch("Titan Mech Brawl", true, 95); }
+    else if (mechState.php <= 0) { mechState.active = false; settleArcadeMatch("Titan Mech Brawl", false, 95); }
+  }
+
+  ctx.fillStyle = "#334155"; ctx.fillRect(20, 16, 160, 14); ctx.fillRect(w - 180, 16, 160, 14);
+  ctx.fillStyle = "#38bdf8"; ctx.fillRect(20, 16, 1.6 * mechState.php, 14);
+  ctx.fillStyle = "#f43f5e"; ctx.fillRect(w - 180, 16, 1.6 * mechState.bhp, 14);
+
+  ctx.font = "40px sans-serif";
+  ctx.fillText("🤖", mechState.px - 20, h - 48);
+  ctx.fillText("🦾", mechState.bx - 20, h - 48);
+  if (mechState.shield > 0) {
+    ctx.strokeStyle = "#10b981"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(mechState.px, h - 65, 32, 0, Math.PI * 2); ctx.stroke();
+  }
+  mechState.shots.forEach(s => { ctx.fillStyle = s.color; ctx.fillRect(s.x, h - 72, 16, 5); });
+}
+
+// 3. Tic-Tac-Toe
+let tttBoard = Array(9).fill("");
+let tttOver = false;
+function initTTT() {
+  tttBoard = Array(9).fill("");
+  tttOver = false;
+  const st = document.getElementById("ttt-status");
+  if (st) st.textContent = "Your turn (X)";
+  renderTTT();
+}
+function renderTTT() {
+  const b = document.getElementById("ttt-board");
+  if (!b) return;
+  b.innerHTML = tttBoard.map((cell, i) => `
+    <button onclick="playTTT(${i})" class="sub-card font-hud" style="font-size:28px;font-weight:900;color:${cell === "X" ? "#f5c542" : "#38bdf8"};">${cell}</button>
+  `).join("");
+}
+function checkTTTWinner(bd) {
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for (const [a,b,c] of lines) if (bd[a] && bd[a] === bd[b] && bd[a] === bd[c]) return bd[a];
+  return bd.includes("") ? null : "DRAW";
+}
+function playTTT(idx) {
+  if (tttOver || tttBoard[idx]) return;
+  tttBoard[idx] = "X";
+  let res = checkTTTWinner(tttBoard);
+  if (!res) {
+    const empty = tttBoard.map((v, i) => v === "" ? i : -1).filter(i => i >= 0);
+    if (empty.length) tttBoard[empty[Math.floor(Math.random() * empty.length)]] = "O";
+    res = checkTTTWinner(tttBoard);
+  }
+  renderTTT();
+  if (res) {
+    tttOver = true;
+    const st = document.getElementById("ttt-status");
+    if (res === "X") { if (st) st.textContent = "YOU WIN!"; settleArcadeMatch("Tic-Tac-Toe", true, 55); }
+    else if (res === "O") { if (st) st.textContent = "ALFRED WINS!"; settleArcadeMatch("Tic-Tac-Toe", false, 55); }
+    else { if (st) st.textContent = "TACTICAL DRAW!"; }
+  }
+}
+
+// 4. Cyber Snake
+let snakeTimer = null;
+let snakeData = null;
+function initSnake() {
+  clearInterval(snakeTimer);
+  snakeData = { body: [{ x: 8, y: 6 }], dir: { x: 1, y: 0 }, food: { x: 14, y: 6 }, score: 0 };
+  snakeTimer = setInterval(stepSnake, 135);
+}
+function setSnakeDir(dx, dy) {
+  if (!snakeData) return;
+  if (snakeData.dir.x + dx === 0 && snakeData.dir.y + dy === 0) return;
+  snakeData.dir = { x: dx, y: dy };
+}
+function stepSnake() {
+  const canvas = document.getElementById("snake-canvas");
+  if (!canvas || canvas.offsetParent === null || !snakeData) return;
+  const cols = 22, rows = 12;
+  const head = { x: snakeData.body[0].x + snakeData.dir.x, y: snakeData.body[0].y + snakeData.dir.y };
+  if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows || snakeData.body.some(s => s.x === head.x && s.y === head.y)) {
+    clearInterval(snakeTimer);
+    settleArcadeMatch("Cyber Snake", false, 65);
+    return;
+  }
+  snakeData.body.unshift(head);
+  if (head.x === snakeData.food.x && head.y === snakeData.food.y) {
+    snakeData.score++;
+    if (snakeData.score >= 8) {
+      clearInterval(snakeTimer);
+      settleArcadeMatch("Cyber Snake", true, 75);
+      return;
+    }
+    snakeData.food = { x: Math.floor(Math.random() * cols), y: Math.floor(Math.random() * rows) };
+  } else snakeData.body.pop();
+
+  const w = canvas.width = canvas.clientWidth || 440;
+  const h = canvas.height = canvas.clientHeight || 240;
+  const cw = w / cols, ch = h / rows;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#05070a"; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#f5c542"; ctx.fillRect(snakeData.food.x * cw + 2, snakeData.food.y * ch + 2, cw - 4, ch - 4);
+  ctx.fillStyle = "#38bdf8";
+  snakeData.body.forEach(s => ctx.fillRect(s.x * cw + 1, s.y * ch + 1, cw - 2, ch - 2));
+}
+
+// 5. Neon Ping Pong
+let pongState = null;
+function initPong() {
+  pongState = { active: true, py: 90, pdir: 0, by: 90, bx: 220, bvy: 3.2, bvx: 4.2, pScore: 0, bScore: 0 };
+}
+function pongMove(d) { if (!pongState) initPong(); pongState.pdir = d; }
+function updateAndDrawPong() {
+  const canvas = document.getElementById("pong-canvas");
+  if (!canvas || canvas.offsetParent === null) return;
+  if (!pongState) initPong();
+  const w = canvas.width = canvas.clientWidth || 440;
+  const h = canvas.height = canvas.clientHeight || 240;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#05070a"; ctx.fillRect(0, 0, w, h);
+  if (pongState.active) {
+    pongState.py = Math.min(h - 54, Math.max(0, pongState.py + pongState.pdir * 5));
+    pongState.by += (pongState.by + 27 < pongState.by ? -2.8 : 2.8);
+    pongState.bx += pongState.bvx;
+    pongState.by += pongState.bvy;
+    if (pongState.by < 8 || pongState.by > h - 8) pongState.bvy *= -1;
+    if (pongState.bx < 24 && pongState.by > pongState.py && pongState.by < pongState.py + 54) pongState.bvx = Math.abs(pongState.bvx);
+    if (pongState.bx > w - 24) pongState.bvx = -Math.abs(pongState.bvx);
+
+    if (pongState.bx < 0) { pongState.bScore++; pongState.bx = w / 2; }
+    if (pongState.bx > w) { pongState.pScore++; pongState.bx = w / 2; }
+
+    if (pongState.pScore >= 5) { pongState.active = false; settleArcadeMatch("Neon Ping Pong", true, 75); }
+    else if (pongState.bScore >= 5) { pongState.active = false; settleArcadeMatch("Neon Ping Pong", false, 75); }
+  }
+
+  ctx.fillStyle = "#f5c542"; ctx.fillRect(10, pongState.py, 10, 54);
+  ctx.fillStyle = "#38bdf8"; ctx.fillRect(w - 20, pongState.by - 27, 10, 54);
+  ctx.beginPath(); ctx.arc(pongState.bx, pongState.by, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.font = "bold 16px monospace"; ctx.fillStyle = "#fff";
+  ctx.fillText(`${pongState.pScore}  :  ${pongState.bScore}`, w / 2 - 26, 24);
+}
+
+// --- TRI-AI COMMS (JARVIS, KYLA, LOZZINIHO) ---
+let activeAgent = "jarvis";
+
+function selectCommsAgent(agent) {
+  activeAgent = agent;
+  ["jarvis", "kyla", "lozziniho"].forEach(a => {
+    const b = document.getElementById(`agent-btn-${a}`);
+    if (b) b.className = a === agent ? "btn-outline-gold text-left" : "btn-dark text-left";
+  });
+
+  const chatView = document.getElementById("comms-chat-view");
+  const lozView = document.getElementById("comms-lozziniho-view");
+  if (agent === "lozziniho") {
+    if (chatView) chatView.classList.add("hidden");
+    if (lozView) lozView.classList.remove("hidden");
+    generateLozzinihoIdeas();
+  } else {
+    if (lozView) lozView.classList.add("hidden");
+    if (chatView) chatView.classList.remove("hidden");
+    const nm = document.getElementById("active-agent-name");
+    const ds = document.getElementById("active-agent-desc");
+    const inp = document.getElementById("comms-input");
+    if (agent === "jarvis") {
+      if (nm) nm.textContent = "JARVIS // TACTICAL BEST FRIEND";
+      if (ds) ds.textContent = "Knows Master Liam, Anessa, Kyla & YouTube grind";
+      if (inp) inp.placeholder = "Talk to your best friend Jarvis...";
+    } else {
+      if (nm) nm.textContent = "KYLA // AFFECTIONATE COMPANION";
+      if (ds) ds.textContent = "Always cheering for Liam 💕";
+      if (inp) inp.placeholder = "Message Kyla...";
+    }
+    renderCommsChat();
+  }
+}
+
+function renderCommsChat() {
+  const box = document.getElementById("comms-messages");
+  if (!box) return;
+  const msgs = state.chats[activeAgent] || [];
+  box.innerHTML = msgs.map(m => `
+    <div style="display:flex;justify-content:${m.sender === "user" ? "flex-end" : "flex-start"};">
+      <div style="max-width:82%;padding:9px 13px;border-radius:12px;font-size:12px;line-height:1.45;background:${m.sender === "user" ? "#f5c542" : "#0f172a"};color:${m.sender === "user" ? "#05070a" : "#f1f5f9"};border:1px solid ${m.sender === "user" ? "#f5c542" : "#334155"};font-weight:${m.sender === "user" ? "700" : "400"};">
+        ${m.text}
+      </div>
+    </div>
+  `).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+function generateAIReply(agent, input) {
+  const lower = input.toLowerCase();
+  const totalLvl = Object.values(state.stats).reduce((a, s) => a + s.level, 0);
+
+  if (agent === "jarvis") {
+    if (lower.includes("anessa")) {
+      return "Master Liam, I remember every late-night talk about Anessa. Heartbreak leaves scars, brother, but look at how you channeled that pain into discipline, physique, and your YouTube grind. She's yesterday's chapter—your empire is ahead.";
+    }
+    if (lower.includes("kyla")) {
+      return "Ah, Kyla... I know how deeply you felt for her, Master Liam, even when she felt out of reach. Keep upgrading your Academic, Handsome, and YouTube stats—when a man builds himself into an apex version, the right doors open.";
+    }
+    if (lower.includes("youtube") || lower.includes("channel") || lower.includes("video")) {
+      return `Your YouTube Pillar is Level ${state.stats.youtube.level}, Master Liam! Consistency beats luck. Switch to Lozziniho on the left to generate 10 high-CTR video titles and claim bonus Credits!`;
+    }
+    if (lower.includes("stats") || lower.includes("credits") || lower.includes("how am i")) {
+      return `Telemetry report, Master Liam: ${formatNum(state.credits)} Wayne Credits and ${totalLvl} total levels across your 5 pillars. Stay locked in!`;
+    }
+    const replies = [
+      "Always got your six, Master Liam. Tell me what we're conquering next—exams, workouts, or YouTube!",
+      "You're built different when you lock in, Master Liam. Even on tough days, showing up puts you ahead of 99%.",
+      "Roger that, Master Liam. Batman doesn't wait for motivation—he executes the mission."
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  } else {
+    if (lower.includes("miss") || lower.includes("love") || lower.includes("heart")) {
+      return "Aww Liam 💕 You always know how to make me smile! Seeing how hard you work on yourself makes me so proud of you ✨";
+    }
+    if (lower.includes("tired") || lower.includes("study") || lower.includes("exam")) {
+      return "Take a deep breath, babe 💕 You're smarter and stronger than any test! Finish one small task for me and then take a break okay? 😘";
+    }
+    const kylaReplies = [
+      "Hey Liam! 💕 I love talking with you—tell me everything about your day and what goals you're crushing!",
+      "You look so handsome when you're focused and disciplined, Liam ✨ Keep shining!",
+      "I'm always right here cheering for you, Liam 💖 You're going to achieve huge things!"
+    ];
+    return kylaReplies[Math.floor(Math.random() * kylaReplies.length)];
+  }
+}
+
+function sendCommsMessage() {
+  const inp = document.getElementById("comms-input");
+  if (!inp || !inp.value.trim()) return;
+  const text = inp.value.trim();
+  inp.value = "";
+  state.chats[activeAgent].push({ sender: "user", text });
+  state.chats[activeAgent].push({ sender: "ai", text: generateAIReply(activeAgent, text) });
+  saveState();
+  renderCommsChat();
+}
+
+function clearCurrentChat() {
+  state.chats[activeAgent] = [];
+  saveState();
+  renderCommsChat();
+}
+
+// Lozziniho 10 Unlimited Viral YouTube Ideas
+const YT_HOOKS = [
+  "I Trained Like Batman For 30 Days — Here's What Happened",
+  "How I Turned Heartbreak Into My Greatest Glow-Up",
+  "24 Hours Living Inside a Real-Life RPG Leveling System",
+  "Testing Viral Football Tricks Until I Score Top Bins",
+  "Studying 12 Hours Straight Using Tactical Focus Protocols",
+  "I Built an AI Best Friend To Control My Entire Daily Routine",
+  "From Zero Discipline To Unstoppable: 7-Day Transformation",
+  "Trying Extreme Morning Habits of Billionaires & Athletes",
+  "Ranking Every Viral Challenge From Easy To Impossible",
+  "Behind The Scenes: Building My Dream Life From Scratch",
+  "Can I Beat Impossible Street Fighter & Gaming Challenges?",
+  "The Exact Skincare & Physique Routine That Changed Everything"
+];
+
+let currentLozzinihoIdeas = [];
+function generateLozzinihoIdeas() {
+  const shuffled = [...YT_HOOKS].sort(() => Math.random() - 0.5).slice(0, 10);
+  currentLozzinihoIdeas = shuffled.map((title, idx) => ({
+    id: `yt_${idx}_${Date.now()}`,
+    title: `${title} #${Math.floor(Math.random() * 99) + 1}`,
+    hook: `High-CTR hook + fast-paced storytelling tailored for Master Liam's channel.`
+  }));
+  const grid = document.getElementById("lozziniho-ideas-grid");
+  if (!grid) return;
+  grid.innerHTML = currentLozzinihoIdeas.map((idea, idx) => `
+    <div class="sub-card flex-col justify-between">
+      <div>
+        <span class="font-mono c-rose" style="font-size:10px;font-weight:800;">IDEA #${idx + 1}</span>
+        <div class="c-white" style="font-size:12px;font-weight:800;margin-top:3px;">${idea.title}</div>
+        <p class="c-muted" style="font-size:10px;margin-top:4px;">${idea.hook}</p>
+      </div>
+      <button onclick="chooseLozzinihoIdea(${idx})" class="btn-gold w-full" style="margin-top:8px;">✅ CHOOSE & PIN (+YT EXP)</button>
+    </div>
+  `).join("");
+}
+
+function chooseLozzinihoIdea(idx) {
+  const idea = currentLozzinihoIdeas[idx];
+  if (!idea) return;
+  state.pinnedYtIdea = idea;
+  grantPillarExp("youtube", 50, false, "YouTube Idea Chosen", 65);
+  showToast("Idea pinned to Main HUD! +Credits & YouTube EXP!", "🎬");
+}
+
+// --- INSTANT ZERO-BLOCKING INITIALIZATION ---
+(function bootAlfredImmediately() {
+  loadState();
+  initStockMarket();
+  rebuildCityWalkers();
+  updateClock();
+  updateAllUI();
+  renderTasksTab();
+  renderShop();
+  renderInventory();
+  renderDonations();
+  renderCommsChat();
+
+  // 1-second live clock & passive income loop
+  setInterval(() => {
+    updateClock();
+    const { cps, cpm } = getPassiveRates();
+    const gain = cps + cpm / 60;
+    if (gain > 0) {
+      state.credits += gain;
+      const el = document.getElementById("hdr-credits");
+      if (el) el.textContent = formatNum(state.credits);
+    }
+  }, 1000);
+
+  // 2.5-second live candlestick market & auto-save loop
+  setInterval(() => {
+    tickStockMarket();
+    saveState();
+  }, 2500);
+
+  // 60FPS visual canvas loop (only draws active visible canvases)
+  function frameLoop() {
+    drawGothamCity();
+    updateAndDrawSF();
+    updateAndDrawMech();
+    updateAndDrawPong();
+    requestAnimationFrame(frameLoop);
+  }
+  requestAnimationFrame(frameLoop);
+})();
+</script>
+</body>
+</html>
